@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+data/
+report.html
+report_fragment.html
+watch_v1_backup.py
+preview.png
