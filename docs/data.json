@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-02T20:50:11",
+ "generated_at": "2026-12-02T21:20:14",
  "window": {
   "begin": "2027-01-23",
   "end": "2027-01-31"
@@ -493,14 +493,14 @@
       {
        "source": "tongcheng",
        "name": "同程",
-       "price": 1452,
-       "total": 1742,
-       "flightno": "MF8351",
-       "dep": "09:55",
-       "arr": "13:00",
+       "price": 1458,
+       "total": 1748,
+       "flightno": "3U6229",
+       "dep": "16:05",
+       "arr": "19:00",
        "discount": "8.8折",
        "star": "",
-       "diff": 282,
+       "diff": 288,
        "best": false
       },
       {
