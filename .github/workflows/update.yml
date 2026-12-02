@@ -2,7 +2,8 @@ name: update-prices
 
 on:
   schedule:
-    - cron: "0 * * * *"
+    # 避开整点高峰：GitHub 会在高负载时延迟甚至丢弃 schedule 事件
+    - cron: "7,27,47 * * * *"
   workflow_dispatch:
 
 permissions:
