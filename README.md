@@ -111,7 +111,7 @@ schtasks /Create /TN "FlightWatch" /TR "\"D:\小程序\flight-watch\run_watch.ba
 3. 打开仓库的 `Actions` 标签，允许 workflow；手动点一次 `Run workflow` 验证。**重点看日志**：同程/携程抓取是否成功——Actions 出口是海外 IP，国内接口有可能风控，第一次跑失败的话把日志发我，换国内免费额度方案。
 4. `Settings → Pages → Build and deployment`：Source 选 `Deploy from a branch`，Branch 选 `main`，目录选 `/docs`，保存。
 5. 手机浏览器访问 `https://<你的用户名>.github.io/<仓库名>/`，加到主屏幕即可当 App 用。
-6. 数据每 3 小时自动更新；页面下拉刷新或点右上角“刷新”。
+6. 数据每小时自动更新；页面下拉刷新或点右上角“刷新”。
 
 注意：仓库是公开的，里面的数据只有航线和价格，不含个人信息；PushPlus token 存在 Secrets 里不会公开。
 

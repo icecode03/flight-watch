@@ -13,7 +13,7 @@
 import json
 import os
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -22,6 +22,12 @@ import watch  # noqa: E402  复用抓取器与格式工具
 
 DOCS = BASE_DIR / "docs"
 LOOKBACK_DAYS = 60
+CN_TZ = timezone(timedelta(hours=8))
+
+
+def now_cn():
+    """GitHub Actions 在 UTC，统一换成本地时间（无时区后缀，便于字符串比较）。"""
+    return datetime.now(CN_TZ).replace(tzinfo=None)
 
 
 def load_jsonl(path):
@@ -45,9 +51,9 @@ def save_json(path, obj):
 def main():
     cfg = watch.load_config(BASE_DIR / "config.json")
     DOCS.mkdir(exist_ok=True)
-    ts = datetime.now().isoformat(timespec="seconds")
+    ts = now_cn().isoformat(timespec="seconds")
     history = load_jsonl(DOCS / "history.jsonl")
-    history_cut = (datetime.now() - timedelta(days=180)).isoformat(timespec="seconds")
+    history_cut = (now_cn() - timedelta(days=180)).isoformat(timespec="seconds")
     alerts_log = json.loads((DOCS / "alerts.json").read_text(encoding="utf-8")) if (DOCS / "alerts.json").exists() else []
     alert_keys = {(a["route"], a["source"], a["date"], a["kind"], a["price"]) for a in alerts_log}
 
@@ -143,7 +149,7 @@ def main():
                                                "kind": "low", "price": p, "desc": "近段历史新低"})
 
             if not baseline:
-                today = datetime.now().date().isoformat()
+                today = now_cn().date().isoformat()
                 for d in prev:
                     if d < today or d in window:
                         continue
@@ -231,7 +237,7 @@ def main():
     token = os.environ.get("PUSHPLUS_TOKEN", "").strip()
     if new_alerts and token:
         route_names = {r["key"]: r["label"] for r in out["routes"]}
-        lines = [f"机票提醒 {datetime.now().strftime('%m-%d %H:%M')}"]
+        lines = [f"机票提醒 {now_cn().strftime('%m-%d %H:%M')}"]
         for a in new_alerts[:6]:
             price_txt = f"¥{a['price']}，" if a["kind"] != "gone" else ""
             lines.append(f"[{watch.source_name(a['source'])}] "
