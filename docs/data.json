@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-02T19:50:13",
+ "generated_at": "2026-12-02T20:20:12",
  "window": {
   "begin": "2027-01-23",
   "end": "2027-01-31"
@@ -500,34 +500,43 @@
        "arr": "13:00",
        "discount": "8.8折",
        "star": "",
-       "diff": 0,
-       "best": true
+       "diff": 282,
+       "best": false
       },
       {
        "source": "ctrip",
        "name": "携程",
-       "price": 1560,
-       "total": 1850,
+       "price": 1170,
+       "total": 1460,
        "flightno": "",
        "dep": "",
        "arr": "",
        "discount": "",
        "star": "",
-       "diff": 108,
-       "best": false
+       "diff": 0,
+       "best": true
       }
      ],
-     "min": 1452,
-     "total_min": 1742,
+     "min": 1170,
+     "total_min": 1460,
      "min_sources": [
-      "同程"
+      "携程"
      ],
-     "summary": "窗口最低 ¥1452（01-31 周日 · 同程），总价约 ¥1742"
+     "summary": "窗口最低 ¥1170（01-31 周日 · 携程），总价约 ¥1460"
     }
    ]
   }
  ],
  "alerts": [
+  {
+   "ts": "2026-12-02T20:20:12",
+   "route": "HGH-NNG",
+   "source": "ctrip",
+   "date": "2027-01-31",
+   "kind": "drop",
+   "price": 1170,
+   "desc": "较上次下降 ¥390（原 ¥1560）"
+  },
   {
    "ts": "2026-12-02T01:42:10",
    "route": "HGH-NNG",
