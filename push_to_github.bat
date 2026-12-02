@@ -1,19 +1,34 @@
 @echo off
-chcp 65001 >nul
+setlocal EnableExtensions
 cd /d "%~dp0"
 echo.
-echo 先在 GitHub 上新建一个空仓库（Public，不要勾选 README），然后把这个仓库的地址粘贴到下面。
-echo 地址形如：https://github.com/你的用户名/flight-watch.git
+echo == Flight Watch - push to GitHub ==
 echo.
-set /p URL="仓库地址: "
-if "%URL%"=="" (
-  echo 没输入地址，退出。
-  pause
-  exit /b 1
-)
-git remote remove origin 2>nul
-git remote add origin "%URL%"
+echo 1. Create an EMPTY PUBLIC repo on github.com first (no README).
+echo 2. Paste its URL below, e.g. https://github.com/yourname/flight-watch.git
+echo.
+set /p REPO_URL=Repo URL: 
+if "%REPO_URL%"=="" goto no_url
+where git >nul 2>nul
+if errorlevel 1 goto no_git
+git remote remove origin >nul 2>nul
+git remote add origin "%REPO_URL%"
+echo.
+echo Pushing... A login window may appear on first run.
 git push -u origin main
 echo.
-echo 如果上面显示成功，回到 GitHub 仓库页面继续：Actions 允许 workflow、添加 PUSHPLUS_TOKEN、Settings - Pages 选 main /docs。
+echo If push succeeded, go to the repo page:
+echo   Actions - enable workflow - Run workflow
+echo   Settings - Secrets - add PUSHPLUS_TOKEN (optional)
+echo   Settings - Pages - main /docs
+echo.
 pause
+exit /b 0
+:no_url
+echo No URL entered, exit.
+pause
+exit /b 1
+:no_git
+echo Git is not in PATH. Install Git for Windows, then run this again.
+pause
+exit /b 1
