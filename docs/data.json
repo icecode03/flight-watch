@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-03T14:50:17",
+ "generated_at": "2026-12-03T15:20:12",
  "window": {
   "begin": "2027-01-23",
   "end": "2027-01-31"
@@ -239,14 +239,14 @@
       {
        "source": "ctrip",
        "name": "携程",
-       "price": 1055,
-       "total": 1345,
+       "price": 1030,
+       "total": 1320,
        "flightno": "",
        "dep": "",
        "arr": "",
        "discount": "",
        "star": "",
-       "diff": 60,
+       "diff": 35,
        "best": false
       }
      ],
@@ -527,6 +527,15 @@
   }
  ],
  "alerts": [
+  {
+   "ts": "2026-12-03T15:20:12",
+   "route": "HGH-NNG",
+   "source": "ctrip",
+   "date": "2027-01-24",
+   "kind": "low",
+   "price": 1030,
+   "desc": "近段历史新低"
+  },
   {
    "ts": "2026-12-03T14:20:13",
    "route": "HGH-NNG",
