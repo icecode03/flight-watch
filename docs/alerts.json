@@ -1,5 +1,113 @@
 [
  {
+  "ts": "2026-12-03T20:03:18",
+  "route": "HGH-NNG",
+  "source": "ctrip",
+  "date": "2027-01-28",
+  "kind": "low",
+  "price": 1270,
+  "desc": "近段历史新低"
+ },
+ {
+  "ts": "2026-12-03T20:03:18",
+  "route": "HGH-NNG",
+  "source": "ctrip",
+  "date": "2027-01-27",
+  "kind": "low",
+  "price": 1270,
+  "desc": "近段历史新低"
+ },
+ {
+  "ts": "2026-12-03T20:03:18",
+  "route": "HGH-NNG",
+  "source": "ctrip",
+  "date": "2027-01-25",
+  "kind": "low",
+  "price": 980,
+  "desc": "近段历史新低"
+ },
+ {
+  "ts": "2026-12-03T20:03:18",
+  "route": "HGH-NNG",
+  "source": "ctrip",
+  "date": "2027-01-25",
+  "kind": "target",
+  "price": 980,
+  "desc": "低于目标价 ¥1000"
+ },
+ {
+  "ts": "2026-12-03T20:03:18",
+  "route": "HGH-NNG",
+  "source": "ctrip",
+  "date": "2027-01-23",
+  "kind": "target",
+  "price": 870,
+  "desc": "低于目标价 ¥1000"
+ },
+ {
+  "ts": "2026-12-03T20:03:18",
+  "route": "HGH-NNG",
+  "source": "tongcheng",
+  "date": "2027-01-28",
+  "kind": "low",
+  "price": 1270,
+  "desc": "近段历史新低"
+ },
+ {
+  "ts": "2026-12-03T20:03:18",
+  "route": "HGH-NNG",
+  "source": "tongcheng",
+  "date": "2027-01-27",
+  "kind": "low",
+  "price": 1270,
+  "desc": "近段历史新低"
+ },
+ {
+  "ts": "2026-12-03T20:03:18",
+  "route": "HGH-NNG",
+  "source": "tongcheng",
+  "date": "2027-01-25",
+  "kind": "low",
+  "price": 980,
+  "desc": "近段历史新低"
+ },
+ {
+  "ts": "2026-12-03T20:03:18",
+  "route": "HGH-NNG",
+  "source": "tongcheng",
+  "date": "2027-01-25",
+  "kind": "target",
+  "price": 980,
+  "desc": "低于目标价 ¥1000"
+ },
+ {
+  "ts": "2026-12-03T20:03:18",
+  "route": "HGH-NNG",
+  "source": "tongcheng",
+  "date": "2027-01-24",
+  "kind": "low",
+  "price": 980,
+  "desc": "近段历史新低"
+ },
+ {
+  "ts": "2026-12-03T20:03:18",
+  "route": "HGH-NNG",
+  "source": "tongcheng",
+  "date": "2027-01-24",
+  "kind": "target",
+  "price": 980,
+  "desc": "低于目标价 ¥1000"
+ },
+ {
+  "ts": "2026-12-03T20:03:18",
+  "route": "HGH-YLX",
+  "source": "tongcheng",
+  "date": "2027-01-23",
+  "kind": "low",
+  "price": 1099,
+  "desc": "近段历史新低"
+ },
+ {
   "ts": "2026-12-03T16:50:13",
   "route": "HGH-NNG",
   "source": "ctrip",
