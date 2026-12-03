@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-03T13:20:23",
+ "generated_at": "2026-12-03T13:50:12",
  "window": {
   "begin": "2027-01-23",
   "end": "2027-01-31"
@@ -188,14 +188,14 @@
       {
        "source": "tongcheng",
        "name": "同程",
-       "price": 895,
-       "total": 1185,
+       "price": 879,
+       "total": 1169,
        "flightno": "3U6229",
        "dep": "16:05",
        "arr": "19:00",
-       "discount": "5.4折",
+       "discount": "5.3折",
        "star": "",
-       "diff": 165,
+       "diff": 149,
        "best": false
       },
       {
