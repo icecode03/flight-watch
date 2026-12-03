@@ -1,5 +1,14 @@
 [
  {
+  "ts": "2026-12-03T12:20:13",
+  "route": "HGH-YLX",
+  "source": "tongcheng",
+  "date": "2027-01-26",
+  "kind": "low",
+  "price": 1099,
+  "desc": "近段历史新低"
+ },
+ {
   "ts": "2026-12-03T08:50:21",
   "route": "HGH-NNG",
   "source": "ctrip",
