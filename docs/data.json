@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-03T08:20:11",
+ "generated_at": "2026-12-03T08:50:21",
  "window": {
   "begin": "2027-01-23",
   "end": "2027-01-31"
@@ -196,29 +196,29 @@
        "arr": "19:00",
        "discount": "5.3折",
        "star": "",
-       "diff": 0,
-       "best": true
+       "diff": 149,
+       "best": false
       },
       {
        "source": "ctrip",
        "name": "携程",
-       "price": 900,
-       "total": 1190,
+       "price": 730,
+       "total": 1020,
        "flightno": "",
        "dep": "",
        "arr": "",
        "discount": "",
        "star": "",
-       "diff": 21,
-       "best": false
+       "diff": 0,
+       "best": true
       }
      ],
-     "min": 879,
-     "total_min": 1169,
+     "min": 730,
+     "total_min": 1020,
      "min_sources": [
-      "同程"
+      "携程"
      ],
-     "summary": "窗口最低 ¥879（01-23 周六 · 同程），总价约 ¥1169"
+     "summary": "窗口最低 ¥730（01-23 周六 · 携程），总价约 ¥1020"
     },
     {
      "date": "2027-01-24",
@@ -341,12 +341,12 @@
       {
        "source": "tongcheng",
        "name": "同程",
-       "price": 1308,
-       "total": 1598,
+       "price": 1385,
+       "total": 1675,
        "flightno": "3U6229",
        "dep": "16:05",
        "arr": "19:00",
-       "discount": "7.9折",
+       "discount": "8.4折",
        "star": "",
        "diff": 0,
        "best": true
@@ -361,16 +361,16 @@
        "arr": "",
        "discount": "",
        "star": "",
-       "diff": 82,
+       "diff": 5,
        "best": false
       }
      ],
-     "min": 1308,
-     "total_min": 1598,
+     "min": 1385,
+     "total_min": 1675,
      "min_sources": [
       "同程"
      ],
-     "summary": "窗口最低 ¥1308（01-27 周三 · 同程），总价约 ¥1598"
+     "summary": "窗口最低 ¥1385（01-27 周三 · 同程），总价约 ¥1675"
     },
     {
      "date": "2027-01-28",
@@ -528,6 +528,15 @@
   }
  ],
  "alerts": [
+  {
+   "ts": "2026-12-03T08:50:21",
+   "route": "HGH-NNG",
+   "source": "ctrip",
+   "date": "2027-01-23",
+   "kind": "drop",
+   "price": 730,
+   "desc": "较上次下降 ¥170（原 ¥900）"
+  },
   {
    "ts": "2026-12-03T08:20:11",
    "route": "HGH-YLX",
