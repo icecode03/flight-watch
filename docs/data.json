@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-03T20:03:18",
+ "generated_at": "2026-12-04T15:45:57",
  "window": {
   "begin": "2027-01-23",
   "end": "2027-01-31"
@@ -137,8 +137,8 @@
       {
        "source": "tongcheng",
        "name": "同程",
-       "price": 1280,
-       "total": 1470,
+       "price": 1279,
+       "total": 1469,
        "flightno": "BK3077",
        "dep": "10:50",
        "arr": "13:50",
@@ -157,17 +157,16 @@
        "arr": "13:50",
        "discount": "7.4折",
        "star": "*",
-       "diff": 0,
-       "best": true
+       "diff": 1,
+       "best": false
       }
      ],
-     "min": 1280,
-     "total_min": 1470,
+     "min": 1279,
+     "total_min": 1469,
      "min_sources": [
-      "同程",
-      "携程"
+      "同程"
      ],
-     "summary": "窗口最低 ¥1280（01-30 周六 · 同程/携程），总价约 ¥1470"
+     "summary": "窗口最低 ¥1279（01-30 周六 · 同程），总价约 ¥1469"
     }
    ]
   },
@@ -194,14 +193,14 @@
        "arr": "13:55",
        "discount": "4.8折",
        "star": "",
-       "diff": 0,
-       "best": true
+       "diff": 140,
+       "best": false
       },
       {
        "source": "ctrip",
        "name": "携程",
-       "price": 870,
-       "total": 1160,
+       "price": 730,
+       "total": 1020,
        "flightno": "",
        "dep": "",
        "arr": "",
@@ -211,13 +210,12 @@
        "best": true
       }
      ],
-     "min": 870,
-     "total_min": 1160,
+     "min": 730,
+     "total_min": 1020,
      "min_sources": [
-      "同程",
       "携程"
      ],
-     "summary": "窗口最低 ¥870（01-23 周六 · 同程/携程），总价约 ¥1160"
+     "summary": "窗口最低 ¥730（01-23 周六 · 携程），总价约 ¥1020"
     },
     {
      "date": "2027-01-24",
@@ -239,23 +237,24 @@
       {
        "source": "ctrip",
        "name": "携程",
-       "price": 1055,
-       "total": 1345,
+       "price": 980,
+       "total": 1270,
        "flightno": "",
        "dep": "",
        "arr": "",
        "discount": "",
        "star": "",
-       "diff": 75,
-       "best": false
+       "diff": 0,
+       "best": true
       }
      ],
      "min": 980,
      "total_min": 1270,
      "min_sources": [
-      "同程"
+      "同程",
+      "携程"
      ],
-     "summary": "窗口最低 ¥980（01-24 周日 · 同程），总价约 ¥1270"
+     "summary": "窗口最低 ¥980（01-24 周日 · 同程/携程），总价约 ¥1270"
     },
     {
      "date": "2027-01-25",
@@ -458,12 +457,12 @@
       {
        "source": "tongcheng",
        "name": "同程",
-       "price": 1341,
-       "total": 1631,
+       "price": 1385,
+       "total": 1675,
        "flightno": "3U6229",
        "dep": "16:05",
        "arr": "19:00",
-       "discount": "8.1折",
+       "discount": "8.4折",
        "star": "",
        "diff": 0,
        "best": true
@@ -478,16 +477,16 @@
        "arr": "",
        "discount": "",
        "star": "",
-       "diff": 49,
+       "diff": 5,
        "best": false
       }
      ],
-     "min": 1341,
-     "total_min": 1631,
+     "min": 1385,
+     "total_min": 1675,
      "min_sources": [
       "同程"
      ],
-     "summary": "窗口最低 ¥1341（01-30 周六 · 同程），总价约 ¥1631"
+     "summary": "窗口最低 ¥1385（01-30 周六 · 同程），总价约 ¥1675"
     },
     {
      "date": "2027-01-31",
@@ -496,12 +495,12 @@
       {
        "source": "tongcheng",
        "name": "同程",
-       "price": 1452,
-       "total": 1742,
-       "flightno": "MF8351",
-       "dep": "09:55",
-       "arr": "13:00",
-       "discount": "8.8折",
+       "price": 1510,
+       "total": 1800,
+       "flightno": "3U6229",
+       "dep": "16:05",
+       "arr": "19:00",
+       "discount": "9.1折",
        "star": "",
        "diff": 0,
        "best": true
@@ -516,21 +515,39 @@
        "arr": "",
        "discount": "",
        "star": "",
-       "diff": 108,
+       "diff": 50,
        "best": false
       }
      ],
-     "min": 1452,
-     "total_min": 1742,
+     "min": 1510,
+     "total_min": 1800,
      "min_sources": [
       "同程"
      ],
-     "summary": "窗口最低 ¥1452（01-31 周日 · 同程），总价约 ¥1742"
+     "summary": "窗口最低 ¥1510（01-31 周日 · 同程），总价约 ¥1800"
     }
    ]
   }
  ],
  "alerts": [
+  {
+   "ts": "2026-12-04T15:45:57",
+   "route": "HGH-NNG",
+   "source": "ctrip",
+   "date": "2027-01-24",
+   "kind": "low",
+   "price": 980,
+   "desc": "近段历史新低"
+  },
+  {
+   "ts": "2026-12-04T15:45:57",
+   "route": "HGH-NNG",
+   "source": "ctrip",
+   "date": "2027-01-24",
+   "kind": "target",
+   "price": 980,
+   "desc": "低于目标价 ¥1000"
+  },
   {
    "ts": "2026-12-03T20:03:18",
    "route": "HGH-NNG",
@@ -781,24 +798,6 @@
    "date": "2027-01-23",
    "kind": "target",
    "price": 870,
-   "desc": "低于目标价 ¥1000"
-  },
-  {
-   "ts": "2026-12-01T17:01:32",
-   "route": "HGH-NNG",
-   "source": "ctrip",
-   "date": "2027-01-23",
-   "kind": "target",
-   "price": 730,
-   "desc": "低于目标价 ¥1000"
-  },
-  {
-   "ts": "2026-12-01T17:01:32",
-   "route": "HGH-NNG",
-   "source": "tongcheng",
-   "date": "2027-01-24",
-   "kind": "target",
-   "price": 995,
    "desc": "低于目标价 ¥1000"
   }
  ]
