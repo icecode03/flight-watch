@@ -1,5 +1,32 @@
 [
  {
+  "ts": "2026-12-08T07:43:40",
+  "route": "HGH-YLX",
+  "source": "ctrip",
+  "date": "2027-01-26",
+  "kind": "low",
+  "price": 0,
+  "desc": "近段历史新低"
+ },
+ {
+  "ts": "2026-12-08T07:43:40",
+  "route": "HGH-YLX",
+  "source": "ctrip",
+  "date": "2027-01-26",
+  "kind": "drop",
+  "price": 0,
+  "desc": "较上次下降 ¥1100（原 ¥1100）"
+ },
+ {
+  "ts": "2026-12-08T07:43:40",
+  "route": "HGH-YLX",
+  "source": "ctrip",
+  "date": "2027-01-26",
+  "kind": "target",
+  "price": 0,
+  "desc": "低于目标价 ¥1000"
+ },
+ {
   "ts": "2026-12-07T03:10:01",
   "route": "HGH-NNG",
   "source": "ctrip",
