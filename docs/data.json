@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-08T17:50:13",
+ "generated_at": "2026-12-08T18:20:13",
  "window": {
   "begin": "2027-01-23",
   "end": "2027-01-31"
@@ -226,12 +226,12 @@
       {
        "source": "tongcheng",
        "name": "同程",
-       "price": 980,
-       "total": 1270,
-       "flightno": "JD5313",
-       "dep": "11:00",
-       "arr": "14:00",
-       "discount": "5.4折",
+       "price": 976,
+       "total": 1266,
+       "flightno": "MF8351",
+       "dep": "09:55",
+       "arr": "13:00",
+       "discount": "5.9折",
        "star": "",
        "diff": 0,
        "best": true
@@ -246,17 +246,16 @@
        "arr": "",
        "discount": "",
        "star": "",
-       "diff": 0,
-       "best": true
+       "diff": 4,
+       "best": false
       }
      ],
-     "min": 980,
-     "total_min": 1270,
+     "min": 976,
+     "total_min": 1266,
      "min_sources": [
-      "同程",
-      "携程"
+      "同程"
      ],
-     "summary": "窗口最低 ¥980（01-24 周日 · 同程/携程），总价约 ¥1270"
+     "summary": "窗口最低 ¥976（01-24 周日 · 同程），总价约 ¥1266"
     },
     {
      "date": "2027-01-25",
@@ -533,6 +532,24 @@
  ],
  "alerts": [
   {
+   "ts": "2026-12-08T18:20:13",
+   "route": "HGH-NNG",
+   "source": "tongcheng",
+   "date": "2027-01-24",
+   "kind": "low",
+   "price": 976,
+   "desc": "近段历史新低"
+  },
+  {
+   "ts": "2026-12-08T18:20:13",
+   "route": "HGH-NNG",
+   "source": "tongcheng",
+   "date": "2027-01-24",
+   "kind": "target",
+   "price": 976,
+   "desc": "低于目标价 ¥1000"
+  },
+  {
    "ts": "2026-12-08T07:43:40",
    "route": "HGH-YLX",
    "source": "ctrip",
@@ -783,24 +800,6 @@
    "kind": "low",
    "price": 1270,
    "desc": "近段历史新低"
-  },
-  {
-   "ts": "2026-12-03T15:20:12",
-   "route": "HGH-NNG",
-   "source": "ctrip",
-   "date": "2027-01-24",
-   "kind": "low",
-   "price": 1030,
-   "desc": "近段历史新低"
-  },
-  {
-   "ts": "2026-12-03T14:20:13",
-   "route": "HGH-NNG",
-   "source": "ctrip",
-   "date": "2027-01-31",
-   "kind": "drop",
-   "price": 1310,
-   "desc": "较上次下降 ¥250（原 ¥1560）"
   }
  ]
 }
