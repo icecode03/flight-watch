@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-08T13:20:13",
+ "generated_at": "2026-12-08T13:50:20",
  "window": {
   "begin": "2027-01-23",
   "end": "2027-01-31"
@@ -67,14 +67,14 @@
        "arr": "13:50",
        "discount": "6.3折",
        "star": "",
-       "diff": 1100,
-       "best": false
+       "diff": 0,
+       "best": true
       },
       {
        "source": "ctrip",
        "name": "携程",
-       "price": 0,
-       "total": 190,
+       "price": 1100,
+       "total": 1290,
        "flightno": "BK3077",
        "dep": "10:50",
        "arr": "13:50",
@@ -84,12 +84,13 @@
        "best": true
       }
      ],
-     "min": 0,
-     "total_min": 190,
+     "min": 1100,
+     "total_min": 1290,
      "min_sources": [
+      "同程",
       "携程"
      ],
-     "summary": "窗口最低 ¥0（01-26 周二 · 携程），总价约 ¥190"
+     "summary": "窗口最低 ¥1100（01-26 周二 · 同程/携程），总价约 ¥1290"
     },
     {
      "date": "2027-01-28",
