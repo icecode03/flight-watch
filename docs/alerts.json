@@ -1,5 +1,32 @@
 [
  {
+  "ts": "2026-12-10T03:27:57",
+  "route": "HGH-YLX",
+  "source": "ctrip",
+  "date": "2027-01-27",
+  "kind": "low",
+  "price": 2360,
+  "desc": "近段历史新低"
+ },
+ {
+  "ts": "2026-12-10T03:27:57",
+  "route": "HGH-YLX",
+  "source": "ctrip",
+  "date": "2027-01-25",
+  "kind": "low",
+  "price": 2455,
+  "desc": "近段历史新低"
+ },
+ {
+  "ts": "2026-12-10T03:27:57",
+  "route": "HGH-YLX",
+  "source": "ctrip",
+  "date": "2027-01-24",
+  "kind": "low",
+  "price": 1620,
+  "desc": "近段历史新低"
+ },
+ {
   "ts": "2026-12-09T04:52:50",
   "route": "HGH-YLX",
   "source": "ctrip",
