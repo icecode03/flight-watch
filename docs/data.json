@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-09T16:50:10",
+ "generated_at": "2026-12-09T17:20:09",
  "window": {
   "begin": "2027-01-23",
   "end": "2027-01-31"
@@ -228,9 +228,9 @@
        "name": "同程",
        "price": 974,
        "total": 1264,
-       "flightno": "MF8351",
-       "dep": "09:55",
-       "arr": "13:00",
+       "flightno": "MF8353",
+       "dep": "17:35",
+       "arr": "20:40",
        "discount": "5.9折",
        "star": "",
        "diff": 0,
