@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-10T16:50:11",
+ "generated_at": "2026-12-10T17:20:11",
  "window": {
   "begin": "2027-01-23",
   "end": "2027-01-31"
@@ -226,12 +226,12 @@
       {
        "source": "tongcheng",
        "name": "同程",
-       "price": 980,
-       "total": 1270,
-       "flightno": "JD5313",
-       "dep": "11:00",
-       "arr": "14:00",
-       "discount": "5.4折",
+       "price": 941,
+       "total": 1231,
+       "flightno": "MF8351",
+       "dep": "09:55",
+       "arr": "13:00",
+       "discount": "5.7折",
        "star": "",
        "diff": 0,
        "best": true
@@ -246,17 +246,16 @@
        "arr": "",
        "discount": "",
        "star": "",
-       "diff": 0,
-       "best": true
+       "diff": 39,
+       "best": false
       }
      ],
-     "min": 980,
-     "total_min": 1270,
+     "min": 941,
+     "total_min": 1231,
      "min_sources": [
-      "同程",
-      "携程"
+      "同程"
      ],
-     "summary": "窗口最低 ¥980（01-24 周日 · 同程/携程），总价约 ¥1270"
+     "summary": "窗口最低 ¥941（01-24 周日 · 同程），总价约 ¥1231"
     },
     {
      "date": "2027-01-25",
@@ -459,12 +458,12 @@
       {
        "source": "tongcheng",
        "name": "同程",
-       "price": 1385,
-       "total": 1675,
+       "price": 1345,
+       "total": 1635,
        "flightno": "3U6229",
        "dep": "16:05",
        "arr": "19:00",
-       "discount": "8.4折",
+       "discount": "8.2折",
        "star": "",
        "diff": 0,
        "best": true
@@ -479,16 +478,16 @@
        "arr": "",
        "discount": "",
        "star": "",
-       "diff": 5,
+       "diff": 45,
        "best": false
       }
      ],
-     "min": 1385,
-     "total_min": 1675,
+     "min": 1345,
+     "total_min": 1635,
      "min_sources": [
       "同程"
      ],
-     "summary": "窗口最低 ¥1385（01-30 周六 · 同程），总价约 ¥1675"
+     "summary": "窗口最低 ¥1345（01-30 周六 · 同程），总价约 ¥1635"
     },
     {
      "date": "2027-01-31",
@@ -532,6 +531,24 @@
   }
  ],
  "alerts": [
+  {
+   "ts": "2026-12-10T17:20:11",
+   "route": "HGH-NNG",
+   "source": "tongcheng",
+   "date": "2027-01-24",
+   "kind": "low",
+   "price": 941,
+   "desc": "近段历史新低"
+  },
+  {
+   "ts": "2026-12-10T17:20:11",
+   "route": "HGH-NNG",
+   "source": "tongcheng",
+   "date": "2027-01-24",
+   "kind": "target",
+   "price": 941,
+   "desc": "低于目标价 ¥1000"
+  },
   {
    "ts": "2026-12-10T03:27:57",
    "route": "HGH-YLX",
@@ -782,24 +799,6 @@
    "date": "2027-01-28",
    "kind": "low",
    "price": 1270,
-   "desc": "近段历史新低"
-  },
-  {
-   "ts": "2026-12-03T20:03:18",
-   "route": "HGH-NNG",
-   "source": "tongcheng",
-   "date": "2027-01-27",
-   "kind": "low",
-   "price": 1270,
-   "desc": "近段历史新低"
-  },
-  {
-   "ts": "2026-12-03T20:03:18",
-   "route": "HGH-NNG",
-   "source": "tongcheng",
-   "date": "2027-01-25",
-   "kind": "low",
-   "price": 980,
    "desc": "近段历史新低"
   }
  ]
