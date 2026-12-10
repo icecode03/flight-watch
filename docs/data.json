@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-10T18:20:11",
+ "generated_at": "2026-12-10T18:50:11",
  "window": {
   "begin": "2027-01-23",
   "end": "2027-01-31"
@@ -22,8 +22,8 @@
       {
        "source": "tongcheng",
        "name": "同程",
-       "price": 1099,
-       "total": 1289,
+       "price": 1100,
+       "total": 1290,
        "flightno": "BK3077",
        "dep": "10:50",
        "arr": "13:50",
@@ -42,16 +42,17 @@
        "arr": "13:50",
        "discount": "6.3折",
        "star": "*",
-       "diff": 1,
-       "best": false
+       "diff": 0,
+       "best": true
       }
      ],
-     "min": 1099,
-     "total_min": 1289,
+     "min": 1100,
+     "total_min": 1290,
      "min_sources": [
-      "同程"
+      "同程",
+      "携程"
      ],
-     "summary": "窗口最低 ¥1099（01-23 周六 · 同程），总价约 ¥1289"
+     "summary": "窗口最低 ¥1100（01-23 周六 · 同程/携程），总价约 ¥1290"
     },
     {
      "date": "2027-01-26",
@@ -225,12 +226,12 @@
       {
        "source": "tongcheng",
        "name": "同程",
-       "price": 941,
-       "total": 1231,
-       "flightno": "MF8351",
-       "dep": "09:55",
-       "arr": "13:00",
-       "discount": "5.7折",
+       "price": 980,
+       "total": 1270,
+       "flightno": "JD5313",
+       "dep": "11:00",
+       "arr": "14:00",
+       "discount": "5.4折",
        "star": "",
        "diff": 0,
        "best": true
@@ -245,16 +246,17 @@
        "arr": "",
        "discount": "",
        "star": "",
-       "diff": 39,
-       "best": false
+       "diff": 0,
+       "best": true
       }
      ],
-     "min": 941,
-     "total_min": 1231,
+     "min": 980,
+     "total_min": 1270,
      "min_sources": [
-      "同程"
+      "同程",
+      "携程"
      ],
-     "summary": "窗口最低 ¥941（01-24 周日 · 同程），总价约 ¥1231"
+     "summary": "窗口最低 ¥980（01-24 周日 · 同程/携程），总价约 ¥1270"
     },
     {
      "date": "2027-01-25",
@@ -457,12 +459,12 @@
       {
        "source": "tongcheng",
        "name": "同程",
-       "price": 1345,
-       "total": 1635,
+       "price": 1385,
+       "total": 1675,
        "flightno": "3U6229",
        "dep": "16:05",
        "arr": "19:00",
-       "discount": "8.2折",
+       "discount": "8.4折",
        "star": "",
        "diff": 0,
        "best": true
@@ -477,16 +479,16 @@
        "arr": "",
        "discount": "",
        "star": "",
-       "diff": 45,
+       "diff": 5,
        "best": false
       }
      ],
-     "min": 1345,
-     "total_min": 1635,
+     "min": 1385,
+     "total_min": 1675,
      "min_sources": [
       "同程"
      ],
-     "summary": "窗口最低 ¥1345（01-30 周六 · 同程），总价约 ¥1635"
+     "summary": "窗口最低 ¥1385（01-30 周六 · 同程），总价约 ¥1675"
     },
     {
      "date": "2027-01-31",
