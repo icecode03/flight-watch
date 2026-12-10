@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-10T19:50:12",
+ "generated_at": "2026-12-10T20:20:12",
  "window": {
   "begin": "2027-01-23",
   "end": "2027-01-31"
@@ -22,8 +22,8 @@
       {
        "source": "tongcheng",
        "name": "同程",
-       "price": 1100,
-       "total": 1290,
+       "price": 1099,
+       "total": 1289,
        "flightno": "BK3077",
        "dep": "10:50",
        "arr": "13:50",
@@ -42,17 +42,16 @@
        "arr": "13:50",
        "discount": "6.3折",
        "star": "*",
-       "diff": 0,
-       "best": true
+       "diff": 1,
+       "best": false
       }
      ],
-     "min": 1100,
-     "total_min": 1290,
+     "min": 1099,
+     "total_min": 1289,
      "min_sources": [
-      "同程",
-      "携程"
+      "同程"
      ],
-     "summary": "窗口最低 ¥1100（01-23 周六 · 同程/携程），总价约 ¥1290"
+     "summary": "窗口最低 ¥1099（01-23 周六 · 同程），总价约 ¥1289"
     },
     {
      "date": "2027-01-26",
@@ -61,14 +60,14 @@
       {
        "source": "tongcheng",
        "name": "同程",
-       "price": 1280,
-       "total": 1470,
+       "price": 1279,
+       "total": 1469,
        "flightno": "BK3077",
        "dep": "10:50",
        "arr": "13:50",
        "discount": "7.4折",
        "star": "",
-       "diff": 180,
+       "diff": 179,
        "best": false
       },
       {
