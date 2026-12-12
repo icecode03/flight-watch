@@ -1,5 +1,23 @@
 [
  {
+  "ts": "2026-12-12T17:21:59",
+  "route": "HGH-NNG",
+  "source": "tongcheng",
+  "date": "2027-01-23",
+  "kind": "low",
+  "price": 868,
+  "desc": "近段历史新低"
+ },
+ {
+  "ts": "2026-12-12T17:21:59",
+  "route": "HGH-NNG",
+  "source": "tongcheng",
+  "date": "2027-01-23",
+  "kind": "target",
+  "price": 868,
+  "desc": "低于目标价 ¥1000"
+ },
+ {
   "ts": "2026-12-11T02:20:30",
   "route": "HGH-YLX",
   "source": "ctrip",
