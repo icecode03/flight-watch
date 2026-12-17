@@ -1,5 +1,14 @@
 [
  {
+  "ts": "2026-12-18T00:20:14",
+  "route": "HGH-YLX",
+  "source": "ctrip",
+  "date": "2027-01-27",
+  "kind": "low",
+  "price": 1970,
+  "desc": "近段历史新低"
+ },
+ {
   "ts": "2026-12-17T11:50:12",
   "route": "HGH-NNG",
   "source": "ctrip",
