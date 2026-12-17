@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-17T11:20:12",
+ "generated_at": "2026-12-17T11:50:12",
  "window": {
   "begin": "2027-01-23",
   "end": "2027-01-31"
@@ -271,14 +271,14 @@
        "arr": "00:10",
        "discount": "6.2折",
        "star": "",
-       "diff": 0,
-       "best": true
+       "diff": 1020,
+       "best": false
       },
       {
        "source": "ctrip",
        "name": "携程",
-       "price": 1020,
-       "total": 1310,
+       "price": 0,
+       "total": 290,
        "flightno": "",
        "dep": "",
        "arr": "",
@@ -288,13 +288,12 @@
        "best": true
       }
      ],
-     "min": 1020,
-     "total_min": 1310,
+     "min": 0,
+     "total_min": 290,
      "min_sources": [
-      "同程",
       "携程"
      ],
-     "summary": "窗口最低 ¥1020（01-25 周一 · 同程/携程），总价约 ¥1310"
+     "summary": "窗口最低 ¥0（01-25 周一 · 携程），总价约 ¥290"
     },
     {
      "date": "2027-01-26",
@@ -531,6 +530,33 @@
   }
  ],
  "alerts": [
+  {
+   "ts": "2026-12-17T11:50:12",
+   "route": "HGH-NNG",
+   "source": "ctrip",
+   "date": "2027-01-25",
+   "kind": "low",
+   "price": 0,
+   "desc": "近段历史新低"
+  },
+  {
+   "ts": "2026-12-17T11:50:12",
+   "route": "HGH-NNG",
+   "source": "ctrip",
+   "date": "2027-01-25",
+   "kind": "drop",
+   "price": 0,
+   "desc": "较上次下降 ¥1020（原 ¥1020）"
+  },
+  {
+   "ts": "2026-12-17T11:50:12",
+   "route": "HGH-NNG",
+   "source": "ctrip",
+   "date": "2027-01-25",
+   "kind": "target",
+   "price": 0,
+   "desc": "低于目标价 ¥1000"
+  },
   {
    "ts": "2026-12-17T08:51:36",
    "route": "HGH-NNG",
@@ -772,33 +798,6 @@
    "date": "2027-01-27",
    "kind": "low",
    "price": 2360,
-   "desc": "近段历史新低"
-  },
-  {
-   "ts": "2026-12-10T03:27:57",
-   "route": "HGH-YLX",
-   "source": "ctrip",
-   "date": "2027-01-25",
-   "kind": "low",
-   "price": 2455,
-   "desc": "近段历史新低"
-  },
-  {
-   "ts": "2026-12-10T03:27:57",
-   "route": "HGH-YLX",
-   "source": "ctrip",
-   "date": "2027-01-24",
-   "kind": "low",
-   "price": 1620,
-   "desc": "近段历史新低"
-  },
-  {
-   "ts": "2026-12-09T04:52:50",
-   "route": "HGH-YLX",
-   "source": "ctrip",
-   "date": "2027-01-27",
-   "kind": "low",
-   "price": 2460,
    "desc": "近段历史新低"
   }
  ]
