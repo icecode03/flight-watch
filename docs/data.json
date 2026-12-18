@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-18T08:50:15",
+ "generated_at": "2026-12-18T09:20:15",
  "window": {
   "begin": "2027-01-23",
   "end": "2027-01-31"
@@ -228,9 +228,9 @@
        "name": "同程",
        "price": 976,
        "total": 1266,
-       "flightno": "MF8351",
-       "dep": "09:55",
-       "arr": "13:00",
+       "flightno": "MF8353",
+       "dep": "17:35",
+       "arr": "20:40",
        "discount": "5.9折",
        "star": "",
        "diff": 0,
@@ -458,12 +458,12 @@
       {
        "source": "tongcheng",
        "name": "同程",
-       "price": 1361,
-       "total": 1651,
+       "price": 1390,
+       "total": 1680,
        "flightno": "3U6229",
        "dep": "16:05",
        "arr": "19:00",
-       "discount": "8.2折",
+       "discount": "8.4折",
        "star": "",
        "diff": 0,
        "best": true
@@ -478,16 +478,17 @@
        "arr": "",
        "discount": "",
        "star": "",
-       "diff": 29,
-       "best": false
+       "diff": 0,
+       "best": true
       }
      ],
-     "min": 1361,
-     "total_min": 1651,
+     "min": 1390,
+     "total_min": 1680,
      "min_sources": [
-      "同程"
+      "同程",
+      "携程"
      ],
-     "summary": "窗口最低 ¥1361（01-30 周六 · 同程），总价约 ¥1651"
+     "summary": "窗口最低 ¥1390（01-30 周六 · 同程/携程），总价约 ¥1680"
     },
     {
      "date": "2027-01-31",
@@ -496,12 +497,12 @@
       {
        "source": "tongcheng",
        "name": "同程",
-       "price": 1458,
-       "total": 1748,
-       "flightno": "3U6229",
-       "dep": "16:05",
-       "arr": "19:00",
-       "discount": "8.8折",
+       "price": 1560,
+       "total": 1850,
+       "flightno": "CA1777",
+       "dep": "15:55",
+       "arr": "19:05",
+       "discount": "9.4折",
        "star": "",
        "diff": 0,
        "best": true
@@ -516,16 +517,17 @@
        "arr": "",
        "discount": "",
        "star": "",
-       "diff": 102,
-       "best": false
+       "diff": 0,
+       "best": true
       }
      ],
-     "min": 1458,
-     "total_min": 1748,
+     "min": 1560,
+     "total_min": 1850,
      "min_sources": [
-      "同程"
+      "同程",
+      "携程"
      ],
-     "summary": "窗口最低 ¥1458（01-31 周日 · 同程），总价约 ¥1748"
+     "summary": "窗口最低 ¥1560（01-31 周日 · 同程/携程），总价约 ¥1850"
     }
    ]
   }
