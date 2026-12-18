@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-18T11:50:17",
+ "generated_at": "2026-12-18T12:20:15",
  "window": {
   "begin": "2027-01-23",
   "end": "2027-01-31"
@@ -459,12 +459,12 @@
       {
        "source": "tongcheng",
        "name": "同程",
-       "price": 1385,
-       "total": 1675,
+       "price": 1361,
+       "total": 1651,
        "flightno": "3U6229",
        "dep": "16:05",
        "arr": "19:00",
-       "discount": "8.4折",
+       "discount": "8.2折",
        "star": "",
        "diff": 0,
        "best": true
@@ -479,16 +479,16 @@
        "arr": "",
        "discount": "",
        "star": "",
-       "diff": 5,
+       "diff": 29,
        "best": false
       }
      ],
-     "min": 1385,
-     "total_min": 1675,
+     "min": 1361,
+     "total_min": 1651,
      "min_sources": [
       "同程"
      ],
-     "summary": "窗口最低 ¥1385（01-30 周六 · 同程），总价约 ¥1675"
+     "summary": "窗口最低 ¥1361（01-30 周六 · 同程），总价约 ¥1651"
     },
     {
      "date": "2027-01-31",
@@ -497,12 +497,12 @@
       {
        "source": "tongcheng",
        "name": "同程",
-       "price": 1555,
-       "total": 1845,
+       "price": 1458,
+       "total": 1748,
        "flightno": "3U6229",
        "dep": "16:05",
        "arr": "19:00",
-       "discount": "9.4折",
+       "discount": "8.8折",
        "star": "",
        "diff": 0,
        "best": true
@@ -517,16 +517,16 @@
        "arr": "",
        "discount": "",
        "star": "",
-       "diff": 5,
+       "diff": 102,
        "best": false
       }
      ],
-     "min": 1555,
-     "total_min": 1845,
+     "min": 1458,
+     "total_min": 1748,
      "min_sources": [
       "同程"
      ],
-     "summary": "窗口最低 ¥1555（01-31 周日 · 同程），总价约 ¥1845"
+     "summary": "窗口最低 ¥1458（01-31 周日 · 同程），总价约 ¥1748"
     }
    ]
   }
