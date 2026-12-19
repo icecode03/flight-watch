@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-19T12:20:14",
+ "generated_at": "2026-12-19T12:50:17",
  "window": {
   "begin": "2027-01-23",
   "end": "2027-01-31"
@@ -341,12 +341,12 @@
       {
        "source": "tongcheng",
        "name": "同程",
-       "price": 1270,
-       "total": 1560,
+       "price": 1300,
+       "total": 1590,
        "flightno": "JD5313",
        "dep": "11:00",
        "arr": "13:55",
-       "discount": "7.0折",
+       "discount": "7.2折",
        "star": "",
        "diff": 0,
        "best": true
@@ -354,8 +354,8 @@
       {
        "source": "ctrip",
        "name": "携程",
-       "price": 1270,
-       "total": 1560,
+       "price": 1300,
+       "total": 1590,
        "flightno": "",
        "dep": "",
        "arr": "",
@@ -365,13 +365,13 @@
        "best": true
       }
      ],
-     "min": 1270,
-     "total_min": 1560,
+     "min": 1300,
+     "total_min": 1590,
      "min_sources": [
       "同程",
       "携程"
      ],
-     "summary": "窗口最低 ¥1270（01-27 周三 · 同程/携程），总价约 ¥1560"
+     "summary": "窗口最低 ¥1300（01-27 周三 · 同程/携程），总价约 ¥1590"
     },
     {
      "date": "2027-01-28",
@@ -458,12 +458,12 @@
       {
        "source": "tongcheng",
        "name": "同程",
-       "price": 1385,
-       "total": 1675,
+       "price": 1361,
+       "total": 1651,
        "flightno": "3U6229",
        "dep": "16:05",
        "arr": "19:00",
-       "discount": "8.4折",
+       "discount": "8.2折",
        "star": "",
        "diff": 0,
        "best": true
@@ -478,16 +478,16 @@
        "arr": "",
        "discount": "",
        "star": "",
-       "diff": 5,
+       "diff": 29,
        "best": false
       }
      ],
-     "min": 1385,
-     "total_min": 1675,
+     "min": 1361,
+     "total_min": 1651,
      "min_sources": [
       "同程"
      ],
-     "summary": "窗口最低 ¥1385（01-30 周六 · 同程），总价约 ¥1675"
+     "summary": "窗口最低 ¥1361（01-30 周六 · 同程），总价约 ¥1651"
     },
     {
      "date": "2027-01-31",
