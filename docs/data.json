@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-19T20:50:15",
+ "generated_at": "2026-12-19T21:20:15",
  "window": {
   "begin": "2027-01-23",
   "end": "2027-01-31"
@@ -226,12 +226,12 @@
       {
        "source": "tongcheng",
        "name": "同程",
-       "price": 1030,
-       "total": 1320,
-       "flightno": "CZ5560",
-       "dep": "21:05",
-       "arr": "00:10",
-       "discount": "6.3折",
+       "price": 976,
+       "total": 1266,
+       "flightno": "MF8351",
+       "dep": "09:55",
+       "arr": "13:00",
+       "discount": "5.9折",
        "star": "",
        "diff": 0,
        "best": true
@@ -246,17 +246,16 @@
        "arr": "",
        "discount": "",
        "star": "",
-       "diff": 0,
-       "best": true
+       "diff": 54,
+       "best": false
       }
      ],
-     "min": 1030,
-     "total_min": 1320,
+     "min": 976,
+     "total_min": 1266,
      "min_sources": [
-      "同程",
-      "携程"
+      "同程"
      ],
-     "summary": "窗口最低 ¥1030（01-24 周日 · 同程/携程），总价约 ¥1320"
+     "summary": "窗口最低 ¥976（01-24 周日 · 同程），总价约 ¥1266"
     },
     {
      "date": "2027-01-25",
