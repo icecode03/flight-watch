@@ -452,6 +452,7 @@ const state = {
   sort: store.get('sort', 'date'),
   favs: store.get('favs', []),
   target: store.get('target', null),
+  notify: store.get('notify', false),
   moreOpen: false,
   lastFocus: null,
   msort: store.get('msort', {key: 'date', dir: 'asc'}),
@@ -459,6 +460,7 @@ const state = {
   showAllAlerts: false,
   sheetKey: null,
 };
+const notified = new Set(store.get('notified', []));
 
 /* ===== 主题 ===== */
 function applyTheme() {
@@ -1015,6 +1017,13 @@ function settingsHtml() {
     <div class="kvnote">设好后，达标的天数会标「达标」，筛选里也会多一个「低于心理价」。只存在你自己的浏览器里。</div>
   </div>
   <div class="blk">
+    <h4>浏览器通知（页面开着时，达标弹通知）</h4>
+    <button type="button" class="btnwide ${state.notify ? '' : 'primary'}" id="notifyToggle">
+      ${state.notify ? '关闭通知' : '开启达标通知'}（当前：${esc(notifyStatus())}）</button>
+    <div class="kvnote">需要先设心理价。页面打开时每 5 分钟自动刷新一次，发现达标就弹浏览器通知；
+      同一价格只通知一次。关掉页面就不通知（要全天候提醒得配服务器推送）。</div>
+  </div>
+  <div class="blk">
     <h4>导出</h4>
     <button type="button" class="btnwide" id="exportCsv">导出 CSV（窗口内全部价格）</button>
     <div class="kvnote">含日期、航线、平台、裸票、含税、接驳、航班时刻、近 ${lookback()} 天高低，可用 Excel 打开。</div>
@@ -1261,6 +1270,10 @@ document.getElementById('sheetBody').addEventListener('click', e => {
     return;
   }
   if (e.target.id === 'exportCsv') { exportCsv(); return; }
+  if (e.target.id === 'notifyToggle') {
+    if (state.notify) disableNotify(); else enableNotify();
+    return;
+  }
 });
 window.addEventListener('online', () => { if (state.data) render(); });
 window.addEventListener('offline', () => { if (state.data) render(); });
@@ -1290,25 +1303,95 @@ window.addEventListener('resize', () => {
   document.documentElement.style.setProperty('--sticky-h', chrome.offsetHeight + 'px');
 });
 
-async function load() {
-  if (window.__INLINE_DATA__) { state.data = window.__INLINE_DATA__; render(); return; }
+/* ===== 浏览器本地通知（页面开着时，达标/降价弹通知） ===== */
+function notifySupported() { return 'Notification' in window; }
+function notifyStatus() {
+  if (!notifySupported()) return '不支持';
+  if (Notification.permission === 'granted') return state.notify ? '已开启' : '已授权未开启';
+  if (Notification.permission === 'denied') return '被浏览器拒绝';
+  return '未开启';
+}
+async function enableNotify() {
+  if (!notifySupported()) { toast('此浏览器不支持通知'); return; }
+  if (Notification.permission === 'denied') { toast('通知被浏览器拒绝，请在站点设置里允许'); return; }
+  let perm = Notification.permission;
+  if (perm !== 'granted') perm = await Notification.requestPermission();
+  if (perm === 'granted') {
+    state.notify = true;
+    store.set('notify', true);
+    toast('已开启达标通知');
+  } else {
+    toast('未获得通知权限');
+  }
+  if (state.moreOpen) document.getElementById('sheetBody').innerHTML = settingsHtml();
+}
+function disableNotify() {
+  state.notify = false;
+  store.set('notify', false);
+  toast('已关闭通知');
+  if (state.moreOpen) document.getElementById('sheetBody').innerHTML = settingsHtml();
+}
+function checkNotifications(data) {
+  if (!state.notify || !notifySupported() || Notification.permission !== 'granted') return;
+  if (state.target == null) return;
+  const hits = [];
+  (data.routes || []).forEach(r => (r.days || []).forEach(day => {
+    if (day.total_min <= state.target) {
+      const k = `${r.key}|${day.date}|${day.total_min}`;
+      if (!notified.has(k)) {
+        notified.add(k);
+        hits.push({k, title: `${shortName(r)} ${md(day.date)} 达标`, body: `含税 ¥${day.total_min} ≤ 心理价 ¥${state.target}（裸票 ¥${day.min}）`});
+      }
+    }
+  }));
+  if (hits.length) {
+    store.set('notified', [...notified].slice(-200));
+    const h = hits[0];
+    try {
+      new Notification(h.title + (hits.length > 1 ? ` 等 ${hits.length} 天` : ''), {body: h.body, tag: 'feibi-target'});
+    } catch (e) {}
+  }
+}
+
+/* ===== 自动刷新：页面可见时每 5 分钟静默拉一次 ===== */
+let loading = false;
+let autoTimer = null;
+function startAuto() {
+  stopAuto();
+  autoTimer = setInterval(() => { if (!document.hidden) load(true); }, 5 * 60 * 1000);
+}
+function stopAuto() { if (autoTimer) { clearInterval(autoTimer); autoTimer = null; } }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopAuto();
+  else { startAuto(); load(true); }
+});
+
+async function load(silent) {
+  if (window.__INLINE_DATA__) { state.data = window.__INLINE_DATA__; render(); checkNotifications(state.data); return; }
+  if (loading) return;
+  loading = true;
   const app = document.getElementById('app');
+  if (!silent) app.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>';
   try {
     const r = await fetch('./data.json?v=' + Date.now(), {cache: 'no-store'});
     if (!r.ok) throw new Error('HTTP ' + r.status);
     state.data = await r.json();
     render();
+    checkNotifications(state.data);
   } catch (e) {
-    app.innerHTML = `<div class="error">数据加载失败：${esc(e.message)}
-      <div><button type="button" class="retry" id="retry">重试</button></div></div>`;
-    document.getElementById('stamp').textContent = '加载失败';
-    const btn = document.getElementById('retry');
-    if (btn) btn.addEventListener('click', () => { app.innerHTML = '<div class="skeleton"></div>'; load(); });
+    if (!silent) {
+      app.innerHTML = `<div class="error">数据加载失败：${esc(e.message)}
+        <div><button type="button" class="retry" id="retry">重试</button></div></div>`;
+      document.getElementById('stamp').textContent = '加载失败';
+      const btn = document.getElementById('retry');
+      if (btn) btn.addEventListener('click', () => { app.innerHTML = '<div class="skeleton"></div>'; load(); });
+    }
+  } finally {
+    loading = false;
   }
 }
 document.getElementById('refresh').addEventListener('click', () => {
   closeSheet();
-  document.getElementById('app').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>';
   load();
 });
 
@@ -1322,6 +1405,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 }
 
 load();
+startAuto();
 </script>
 </body>
 </html>
