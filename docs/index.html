@@ -16,7 +16,7 @@
 :root{
   color-scheme:light;
   --bg:#f6f7f9; --surface:#ffffff; --surface-2:#fafbfc; --ink:#0f172a; --sub:#5b6676; --faint:#6f7b8a;
-  --line:#e3e8ef; --line-soft:#eef1f5;
+  --line:#e3e8ef; --line-soft:#eef1f5; --band:#e7ecf4;
   --accent:#1a56db; --accent-ink:#ffffff; --accent-soft:#eaf0fd;
   --good:#067647; --good-soft:#e7f6ee;
   --warn:#b54708; --warn-soft:#fdf1e3;
@@ -29,7 +29,7 @@
   :root:not([data-theme="light"]){
     color-scheme:dark;
     --bg:#12161d; --surface:#191f28; --surface-2:#1e2530; --ink:#e2e8f0; --sub:#a3b0be; --faint:#8794a3;
-    --line:#263040; --line-soft:#1f2732;
+    --line:#263040; --line-soft:#1f2732; --band:#222b38;
     --accent:#6ea8ff; --accent-ink:#10141a; --accent-soft:#16233a;
     --good:#35b779; --good-soft:#12261a;
     --warn:#e3a008; --warn-soft:#2b2210;
@@ -39,7 +39,7 @@
 :root[data-theme="dark"]{
   color-scheme:dark;
   --bg:#12161d; --surface:#191f28; --surface-2:#1e2530; --ink:#e2e8f0; --sub:#a3b0be; --faint:#8794a3;
-  --line:#263040; --line-soft:#1f2732;
+  --line:#263040; --line-soft:#1f2732; --band:#222b38;
   --accent:#6ea8ff; --accent-ink:#10141a; --accent-soft:#16233a;
   --good:#35b779; --good-soft:#12261a;
   --warn:#e3a008; --warn-soft:#2b2210;
@@ -126,15 +126,14 @@ main{max-width:1080px;margin:0 auto;padding:12px 14px 0}
 .strip a.low .p{color:var(--good)}
 .strip a.high .p{color:var(--warn)}
 
-/* ---------- 列表 ---------- */
-.list{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-  overflow:clip}
-.group{position:relative}
+/* ---------- 列表：每个日期一张独立卡片 ---------- */
+.list{margin-top:12px;display:flex;flex-direction:column;gap:12px}
+.group{position:relative;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);overflow:clip}
 .ghead{position:sticky;top:var(--sticky-h);z-index:5;display:flex;align-items:center;gap:8px;
-  padding:8px 14px;background:var(--surface-2);border-bottom:1px solid var(--line);
-  border-top:1px solid var(--line);font-size:12.5px;color:var(--sub)}
-.group:first-child .ghead{border-top:0}
-.ghead b{font-size:14px;color:var(--ink);font-weight:650}
+  padding:10px 14px;background:var(--band);border-bottom:1px solid var(--line);
+  font-size:12.5px;color:var(--sub)}
+.ghead b{font-size:16px;color:var(--ink);font-weight:750;letter-spacing:-.2px}
 .ghead .tag{font-size:11px;border:1px solid var(--line);border-radius:5px;padding:0 5px;background:var(--surface)}
 .ghead .right{margin-left:auto;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .ghead .right em{font-style:normal;color:var(--good);font-weight:600}
