@@ -1,5 +1,14 @@
 [
  {
+  "ts": "2026-12-22T13:50:34",
+  "route": "HGH-NNG",
+  "source": "tongcheng",
+  "date": "2027-01-24",
+  "kind": "target",
+  "price": 952,
+  "desc": "低于目标价 ¥1000"
+ },
+ {
   "ts": "2026-12-22T13:20:14",
   "route": "HGH-NNG",
   "source": "ctrip",
