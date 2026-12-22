@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-22T09:50:12",
+ "generated_at": "2026-12-22T10:08:18",
  "window": {
   "begin": "2027-01-23",
   "end": "2027-01-31"
@@ -187,21 +187,21 @@
       {
        "source": "tongcheng",
        "name": "同程",
-       "price": 860,
-       "total": 1150,
-       "flightno": "CZ5560",
-       "dep": "21:05",
-       "arr": "00:10",
-       "discount": "5.2折",
+       "price": 800,
+       "total": 1090,
+       "flightno": "JD5313",
+       "dep": "11:00",
+       "arr": "13:55",
+       "discount": "4.4折",
        "star": "",
-       "diff": 130,
-       "best": false
+       "diff": 0,
+       "best": true
       },
       {
        "source": "ctrip",
        "name": "携程",
-       "price": 730,
-       "total": 1020,
+       "price": 800,
+       "total": 1090,
        "flightno": "",
        "dep": "",
        "arr": "",
@@ -211,12 +211,13 @@
        "best": true
       }
      ],
-     "min": 730,
-     "total_min": 1020,
+     "min": 800,
+     "total_min": 1090,
      "min_sources": [
+      "同程",
       "携程"
      ],
-     "summary": "窗口最低 ¥730（01-23 周六 · 携程），总价约 ¥1020"
+     "summary": "窗口最低 ¥800（01-23 周六 · 同程/携程），总价约 ¥1090"
     },
     {
      "date": "2027-01-24",
@@ -526,9 +527,390 @@
      "summary": "窗口最低 ¥1460（01-31 周日 · 同程/携程），总价约 ¥1750"
     }
    ]
+  },
+  {
+   "key": "HGH-ZHA",
+   "label": "杭州→湛江（备选，另加火车）",
+   "tag": "备选 · 每日有班",
+   "note": "湛江→玉林普速列车约2.5小时（无动车直达）",
+   "connect_cost": 30,
+   "surcharge": 190,
+   "single_flight": false,
+   "days": [
+    {
+     "date": "2027-01-23",
+     "week": "周六",
+     "offers": [
+      {
+       "source": "tongcheng",
+       "name": "同程",
+       "price": 1150,
+       "total": 1370,
+       "flightno": "CA1783",
+       "dep": "06:55",
+       "arr": "09:30",
+       "discount": "7.5折",
+       "star": "",
+       "diff": 255,
+       "best": false
+      },
+      {
+       "source": "ctrip",
+       "name": "携程",
+       "price": 895,
+       "total": 1115,
+       "flightno": "",
+       "dep": "",
+       "arr": "",
+       "discount": "",
+       "star": "",
+       "diff": 0,
+       "best": true
+      }
+     ],
+     "min": 895,
+     "total_min": 1115,
+     "min_sources": [
+      "携程"
+     ],
+     "summary": "窗口最低 ¥895（01-23 周六 · 携程），总价约 ¥1115"
+    },
+    {
+     "date": "2027-01-24",
+     "week": "周日",
+     "offers": [
+      {
+       "source": "tongcheng",
+       "name": "同程",
+       "price": 1150,
+       "total": 1370,
+       "flightno": "CA1785",
+       "dep": "17:00",
+       "arr": "19:40",
+       "discount": "7.5折",
+       "star": "",
+       "diff": 255,
+       "best": false
+      },
+      {
+       "source": "ctrip",
+       "name": "携程",
+       "price": 895,
+       "total": 1115,
+       "flightno": "",
+       "dep": "",
+       "arr": "",
+       "discount": "",
+       "star": "",
+       "diff": 0,
+       "best": true
+      }
+     ],
+     "min": 895,
+     "total_min": 1115,
+     "min_sources": [
+      "携程"
+     ],
+     "summary": "窗口最低 ¥895（01-24 周日 · 携程），总价约 ¥1115"
+    },
+    {
+     "date": "2027-01-25",
+     "week": "周一",
+     "offers": [
+      {
+       "source": "tongcheng",
+       "name": "同程",
+       "price": 1147,
+       "total": 1367,
+       "flightno": "CA1785",
+       "dep": "17:00",
+       "arr": "19:40",
+       "discount": "7.4折",
+       "star": "",
+       "diff": 199,
+       "best": false
+      },
+      {
+       "source": "ctrip",
+       "name": "携程",
+       "price": 948,
+       "total": 1168,
+       "flightno": "",
+       "dep": "",
+       "arr": "",
+       "discount": "",
+       "star": "",
+       "diff": 0,
+       "best": true
+      }
+     ],
+     "min": 948,
+     "total_min": 1168,
+     "min_sources": [
+      "携程"
+     ],
+     "summary": "窗口最低 ¥948（01-25 周一 · 携程），总价约 ¥1168"
+    },
+    {
+     "date": "2027-01-26",
+     "week": "周二",
+     "offers": [
+      {
+       "source": "tongcheng",
+       "name": "同程",
+       "price": 1147,
+       "total": 1367,
+       "flightno": "CA1783",
+       "dep": "06:55",
+       "arr": "09:30",
+       "discount": "7.4折",
+       "star": "",
+       "diff": 252,
+       "best": false
+      },
+      {
+       "source": "ctrip",
+       "name": "携程",
+       "price": 895,
+       "total": 1115,
+       "flightno": "",
+       "dep": "",
+       "arr": "",
+       "discount": "",
+       "star": "",
+       "diff": 0,
+       "best": true
+      }
+     ],
+     "min": 895,
+     "total_min": 1115,
+     "min_sources": [
+      "携程"
+     ],
+     "summary": "窗口最低 ¥895（01-26 周二 · 携程），总价约 ¥1115"
+    },
+    {
+     "date": "2027-01-27",
+     "week": "周三",
+     "offers": [
+      {
+       "source": "tongcheng",
+       "name": "同程",
+       "price": 1148,
+       "total": 1368,
+       "flightno": "CA1785",
+       "dep": "17:00",
+       "arr": "19:40",
+       "discount": "7.5折",
+       "star": "",
+       "diff": 153,
+       "best": false
+      },
+      {
+       "source": "ctrip",
+       "name": "携程",
+       "price": 995,
+       "total": 1215,
+       "flightno": "",
+       "dep": "",
+       "arr": "",
+       "discount": "",
+       "star": "",
+       "diff": 0,
+       "best": true
+      }
+     ],
+     "min": 995,
+     "total_min": 1215,
+     "min_sources": [
+      "携程"
+     ],
+     "summary": "窗口最低 ¥995（01-27 周三 · 携程），总价约 ¥1215"
+    },
+    {
+     "date": "2027-01-28",
+     "week": "周四",
+     "offers": [
+      {
+       "source": "tongcheng",
+       "name": "同程",
+       "price": 1147,
+       "total": 1367,
+       "flightno": "CA1783",
+       "dep": "06:55",
+       "arr": "09:30",
+       "discount": "7.4折",
+       "star": "",
+       "diff": 0,
+       "best": true
+      },
+      {
+       "source": "ctrip",
+       "name": "携程",
+       "price": 1150,
+       "total": 1370,
+       "flightno": "",
+       "dep": "",
+       "arr": "",
+       "discount": "",
+       "star": "",
+       "diff": 3,
+       "best": false
+      }
+     ],
+     "min": 1147,
+     "total_min": 1367,
+     "min_sources": [
+      "同程"
+     ],
+     "summary": "窗口最低 ¥1147（01-28 周四 · 同程），总价约 ¥1367"
+    },
+    {
+     "date": "2027-01-29",
+     "week": "周五",
+     "offers": [
+      {
+       "source": "tongcheng",
+       "name": "同程",
+       "price": 1150,
+       "total": 1370,
+       "flightno": "CA1783",
+       "dep": "07:55",
+       "arr": "10:30",
+       "discount": "7.5折",
+       "star": "",
+       "diff": 0,
+       "best": true
+      },
+      {
+       "source": "ctrip",
+       "name": "携程",
+       "price": 1150,
+       "total": 1370,
+       "flightno": "",
+       "dep": "",
+       "arr": "",
+       "discount": "",
+       "star": "",
+       "diff": 0,
+       "best": true
+      }
+     ],
+     "min": 1150,
+     "total_min": 1370,
+     "min_sources": [
+      "同程",
+      "携程"
+     ],
+     "summary": "窗口最低 ¥1150（01-29 周五 · 同程/携程），总价约 ¥1370"
+    },
+    {
+     "date": "2027-01-30",
+     "week": "周六",
+     "offers": [
+      {
+       "source": "tongcheng",
+       "name": "同程",
+       "price": 1548,
+       "total": 1768,
+       "flightno": "CA1783",
+       "dep": "06:55",
+       "arr": "09:30",
+       "discount": "10.0折",
+       "star": "",
+       "diff": 168,
+       "best": false
+      },
+      {
+       "source": "ctrip",
+       "name": "携程",
+       "price": 1380,
+       "total": 1600,
+       "flightno": "",
+       "dep": "",
+       "arr": "",
+       "discount": "",
+       "star": "",
+       "diff": 0,
+       "best": true
+      }
+     ],
+     "min": 1380,
+     "total_min": 1600,
+     "min_sources": [
+      "携程"
+     ],
+     "summary": "窗口最低 ¥1380（01-30 周六 · 携程），总价约 ¥1600"
+    },
+    {
+     "date": "2027-01-31",
+     "week": "周日",
+     "offers": [
+      {
+       "source": "tongcheng",
+       "name": "同程",
+       "price": 1548,
+       "total": 1768,
+       "flightno": "CA1785",
+       "dep": "17:00",
+       "arr": "19:40",
+       "discount": "10.0折",
+       "star": "",
+       "diff": 198,
+       "best": false
+      },
+      {
+       "source": "ctrip",
+       "name": "携程",
+       "price": 1350,
+       "total": 1570,
+       "flightno": "",
+       "dep": "",
+       "arr": "",
+       "discount": "",
+       "star": "",
+       "diff": 0,
+       "best": true
+      }
+     ],
+     "min": 1350,
+     "total_min": 1570,
+     "min_sources": [
+      "携程"
+     ],
+     "summary": "窗口最低 ¥1350（01-31 周日 · 携程），总价约 ¥1570"
+    }
+   ]
   }
  ],
  "alerts": [
+  {
+   "ts": "2026-12-22T10:08:18",
+   "route": "HGH-NNG",
+   "source": "ctrip",
+   "date": "2027-01-23",
+   "kind": "target",
+   "price": 800,
+   "desc": "低于目标价 ¥1000"
+  },
+  {
+   "ts": "2026-12-22T10:08:18",
+   "route": "HGH-NNG",
+   "source": "tongcheng",
+   "date": "2027-01-23",
+   "kind": "low",
+   "price": 800,
+   "desc": "近段历史新低"
+  },
+  {
+   "ts": "2026-12-22T10:08:18",
+   "route": "HGH-NNG",
+   "source": "tongcheng",
+   "date": "2027-01-23",
+   "kind": "target",
+   "price": 800,
+   "desc": "低于目标价 ¥1000"
+  },
   {
    "ts": "2026-12-22T09:47:56",
    "route": "HGH-YLX",
@@ -771,33 +1153,6 @@
    "kind": "target",
    "price": 868,
    "desc": "低于目标价 ¥1000"
-  },
-  {
-   "ts": "2026-12-10T17:20:11",
-   "route": "HGH-NNG",
-   "source": "tongcheng",
-   "date": "2027-01-24",
-   "kind": "low",
-   "price": 941,
-   "desc": "近段历史新低"
-  },
-  {
-   "ts": "2026-12-10T17:20:11",
-   "route": "HGH-NNG",
-   "source": "tongcheng",
-   "date": "2027-01-24",
-   "kind": "target",
-   "price": 941,
-   "desc": "低于目标价 ¥1000"
-  },
-  {
-   "ts": "2026-12-08T19:20:12",
-   "route": "HGH-NNG",
-   "source": "tongcheng",
-   "date": "2027-01-24",
-   "kind": "low",
-   "price": 974,
-   "desc": "近段历史新低"
   }
  ]
 }
