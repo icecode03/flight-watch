@@ -181,7 +181,12 @@ main{max-width:1080px;margin:0 auto;padding:12px 14px 0}
 .alert.k-target .dot{background:var(--good)}
 .alert.k-drop .dot{background:var(--accent)}
 .alert.k-low .dot{background:var(--warn)}
+.alert.k-rise .dot{background:var(--warn)}
 .alert.k-gone .dot{background:var(--bad)}
+.banner{display:flex;align-items:flex-start;gap:8px;margin:0 0 10px;padding:9px 12px;border-radius:8px;font-size:12.5px;
+  line-height:1.5;background:var(--surface);border:1px solid var(--line);color:var(--sub)}
+.banner.warn{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 30%,transparent);color:var(--warn)}
+.meta.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
 .alert .body{flex:1;min-width:0}
 .alert .body b{color:var(--ink);font-weight:600}
 .alert .when{font-size:11px;color:var(--faint);white-space:nowrap}
@@ -348,7 +353,7 @@ const PLATFORM = {
   ctrip: {name: '携程', url: 'https://flights.ctrip.com/'},
 };
 const SHORT = {YLX: '玉林直飞', NNG: '南宁', ZHA: '湛江'};
-const KIND = {target: '低于目标价', drop: '较上次降价', low: '近段新低', gone: '航班消失'};
+const KIND = {target: '低于目标价', drop: '较上次降价', low: '近段新低', rise: '较上次涨价', gone: '航班消失'};
 const FILTERS = [
   {id: 'all', name: '全部日期'},
   {id: 'direct', name: '仅直飞日'},
@@ -429,12 +434,39 @@ function visibleCards(m) {
   if (state.filter === 'direct') {
     cards = cards.filter(c => c.rows.some(r => r.day && r.route.single_flight));
   } else if (state.filter === 'cheap') {
-    cards = cards.filter(c => c.fare != null && c.fare <= below);
+    cards = cards.filter(c => c.rows.some(r =>
+      r.day && r.day.min <= (r.route.below_price ?? below)));
   }
   if (state.sort === 'price') {
     cards = cards.slice().sort((a, b) => (a.best ?? 1e9) - (b.best ?? 1e9));
   }
   return cards;
+}
+
+/* 数据新鲜度与抓取健康度 */
+function ageHours(ts) {
+  const t = Date.parse((ts || '') + '+08:00');
+  return isNaN(t) ? null : (Date.now() - t) / 36e5;
+}
+function fmtAge(h) {
+  if (h < 1) return Math.max(1, Math.round(h * 60)) + ' 分钟';
+  if (h < 24) return Math.round(h) + ' 小时';
+  return Math.round(h / 24) + ' 天';
+}
+function renderBanners(data) {
+  const parts = [];
+  const age = ageHours(data.generated_at);
+  if (age != null && age > 3) {
+    parts.push(`<div class="banner warn">数据已 ${esc(fmtAge(age))} 没更新（上次 ${esc((data.generated_at || '').slice(11, 16))}），抓取任务可能没跑</div>`);
+  }
+  const h = data.health;
+  if (h && h.ok === false && h.failed && h.failed.length) {
+    const names = {};
+    (data.routes || []).forEach(r => { names[r.key] = shortName(r); });
+    const list = h.failed.map(f => `${platformName(f.source)}·${names[f.route] || f.route}`).join('、');
+    parts.push(`<div class="banner warn">本次有 ${h.failed.length} 个数据源抓取失败：${esc(list)}</div>`);
+  }
+  return parts.join('');
 }
 
 /* ===== 渲染 ===== */
@@ -517,10 +549,11 @@ function renderRow(row, card, m) {
   const dl = delta(d.trend);
   const dlHtml = dl ? `<span class="delta ${dl.dir} num">${dl.dir === 'down' ? '↓' : '↑'}¥${Math.abs(dl.diff)}</span>` : '';
   const sub = r.connect_cost ? `含税 ¥${d.min + r.surcharge} + 接驳 ¥${r.connect_cost}` : '含税';
+  const staleTag = r.stale ? '<span class="meta warn">数据未更新</span>' : '';
   return `<button type="button" class="row${win ? ' win' : ''}" data-sheet="${esc(r.key)}|${esc(d.date)}">
     <div class="l">
       <div class="t"><span class="name">${esc(shortName(r))}</span>
-        ${r.tag ? `<span class="meta">${esc(r.tag)}</span>` : ''}</div>
+        ${r.tag ? `<span class="meta">${esc(r.tag)}</span>` : ''}${staleTag}</div>
       <div class="s">${plats}${dlHtml}</div>
     </div>
     <div class="r"><b class="num">${yen(row.total)}</b><small>${esc(sub)}</small></div>
@@ -598,7 +631,8 @@ function renderRoute(m, key) {
     </section>`;
   }).join('');
   const note = r.note ? `<div class="note">${esc(r.note)}（接驳 +¥${r.connect_cost}）</div>` : '';
-  return `<div class="sechead"><b>${esc(r.label)}</b><span>${esc(r.tag || '')}</span></div>${note}
+  const staleNote = r.stale ? '<div class="banner warn">这条线本次没抓到数据，下面是上一次的结果</div>' : '';
+  return `<div class="sechead"><b>${esc(r.label)}</b><span>${esc(r.tag || '')}</span></div>${staleNote}${note}
     <div class="list">${groups}</div>`;
 }
 
@@ -643,7 +677,8 @@ function render() {
   }
   const m = buildModel(data);
   renderChrome();
-  app.innerHTML = (state.view === 'compare' ? renderCompare(m) : renderRoute(m, state.view)) + renderAlerts();
+  app.innerHTML = renderBanners(data)
+    + (state.view === 'compare' ? renderCompare(m) : renderRoute(m, state.view)) + renderAlerts();
   renderDealbar(m);
   const notes = ['价格为定时快照，下单以平台实时价为准'];
   if (data.routes.some(r => r.single_flight)) notes.push('带 * 的航班时刻取自同程（该航线每日一班）');
@@ -687,7 +722,8 @@ function openSheet(key) {
   state.sheetKey = key;
   const offers = day.offers.slice().sort((a, b) => a.price - b.price);
   const cheapest = offers[0];
-  const below = day.min <= data.below_price;
+  const threshold = route.below_price ?? data.below_price;
+  const below = day.min <= threshold;
   const dl = delta(day.trend);
 
   document.getElementById('sheetTitle').textContent = `${shortName(route)} · ${md(date)} ${day.week}`;
@@ -707,7 +743,7 @@ function openSheet(key) {
   }).join('');
 
   const hints = [];
-  if (below) hints.push(`<div class="hint">低于目标价 ¥${data.below_price}</div>`);
+  if (below) hints.push(`<div class="hint">低于目标价 ¥${threshold}</div>`);
   if (dl && dl.dir === 'down') hints.push(`<div class="hint">较上次下降 ¥${Math.abs(dl.diff)}</div>`);
   if (dl && dl.dir === 'up') hints.push(`<div class="hint warn">较上次上涨 ¥${Math.abs(dl.diff)}</div>`);
 
@@ -735,7 +771,7 @@ function openSheet(key) {
       </div>
     </details>
     <div class="blk"><h4>价格走势（裸票，近 ${day.trend ? day.trend.length : 0} 次抓取）</h4>
-      ${sparkline(day.trend, data.below_price)}</div>`;
+      ${sparkline(day.trend, threshold)}</div>`;
 
   const sheet = document.getElementById('sheet');
   document.getElementById('backdrop').classList.add('on');

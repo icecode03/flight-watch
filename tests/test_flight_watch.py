@@ -1,0 +1,188 @@
+# -*- coding: utf-8 -*-
+"""flight-watch 的自动化测试（只用标准库）。
+
+跑法：python -m unittest discover -s tests -v
+不联网、不写仓库里的真实数据，全部在临时目录里跑。
+"""
+import json
+import os
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timedelta
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(BASE_DIR))
+
+import watch  # noqa: E402
+import web_fetch  # noqa: E402
+
+DIRECT = ["2027-01-23", "2027-01-26", "2027-01-28", "2027-01-30"]  # 玉林直飞日（二/四/六）
+TRANSIT = ["2027-01-24", "2027-01-25", "2027-01-27", "2027-01-29"]  # 非直飞日，携程只给中转组合价
+
+
+class PriceHelpers(unittest.TestCase):
+    def test_parse_price_rejects_non_positive(self):
+        for bad in (0, "0", -5, None, "", "abc"):
+            self.assertIsNone(watch.parse_price(bad), bad)
+
+    def test_parse_price_rounds(self):
+        self.assertEqual(watch.parse_price("929.4"), 929)
+        self.assertEqual(watch.parse_price(1100), 1100)
+
+    def test_week_cn(self):
+        self.assertEqual(watch.week_cn("2027-01-23"), "周六")
+        self.assertEqual(watch.week_cn("2027-01-26"), "周二")
+
+    def test_est_total_with_connect(self):
+        route = {"from": "HGH", "to": "NNG", "surcharge": 190, "connect_cost": 100}
+        self.assertEqual(watch.est_total(route, 800), 1090)
+
+    def test_est_total_without_connect(self):
+        route = {"from": "HGH", "to": "ZHA", "surcharge": 190}
+        self.assertEqual(watch.est_total(route, 895), 1085)
+
+
+class WebFetchFlow(unittest.TestCase):
+    """用假的抓取器跑完整的 web_fetch 流程。"""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.docs = Path(tmp.name)
+        self.addCleanup(setattr, web_fetch, "DOCS", web_fetch.DOCS)
+        web_fetch.DOCS = self.docs
+
+        os.environ.pop("PUSHPLUS_TOKEN", None)
+        self.pushed = []
+        self.addCleanup(setattr, watch, "push_pushplus", watch.push_pushplus)
+        watch.push_pushplus = lambda token, title, text: self.pushed.append(text) or "mock"
+
+        self.mode = {"tongcheng": True, "ctrip": True, "price": 1000,
+                     "drop_dates": set(), "zero_dates": set()}
+        # 每次运行用不同的时间戳，否则同一秒内的两次运行会被当成同一次快照
+        self.clock = [datetime(2026, 12, 22, 10, 0, 0)]
+        self.addCleanup(setattr, web_fetch, "now_cn", web_fetch.now_cn)
+        web_fetch.now_cn = lambda: self.clock[0]
+        self.addCleanup(setattr, watch, "fetch_tongcheng", watch.fetch_tongcheng)
+        self.addCleanup(setattr, watch, "fetch_ctrip", watch.fetch_ctrip)
+        watch.fetch_tongcheng = self._tongcheng
+        watch.fetch_ctrip = self._ctrip
+
+    # ---- 假抓取器 ----
+    def _price(self, date):
+        return 0 if date in self.mode["zero_dates"] else self.mode["price"]
+
+    def _tongcheng(self, route, cfg):
+        if not self.mode["tongcheng"]:
+            raise RuntimeError("模拟同程失败")
+        if route["to"] == "YLX":
+            return [{"flydate": d, "price": self._price(d), "flightno": "BK3077",
+                     "flytime": "2027-01-01 10:50", "arrtime": "2027-01-01 13:50", "discount": 6.3}
+                    for d in DIRECT if d not in self.mode["drop_dates"]]
+        return [{"flydate": f"2027-01-{d:02d}", "price": self._price(f"2027-01-{d:02d}")}
+                for d in range(23, 32)]
+
+    def _ctrip(self, route, cfg):
+        if not self.mode["ctrip"]:
+            raise RuntimeError("模拟携程失败")
+        if route["to"] == "YLX":
+            rows = [{"flydate": d, "price": self._price(d)}
+                    for d in DIRECT if d not in self.mode["drop_dates"]]
+            rows += [{"flydate": d, "price": 1970} for d in TRANSIT]
+            return rows
+        return [{"flydate": f"2027-01-{d:02d}", "price": self._price(f"2027-01-{d:02d}")}
+                for d in range(23, 32)]
+
+    # ---- 工具 ----
+    def run_once(self):
+        self.clock[0] += timedelta(minutes=10)
+        web_fetch.main()
+        data = json.loads((self.docs / "data.json").read_text(encoding="utf-8"))
+        alerts = json.loads((self.docs / "alerts.json").read_text(encoding="utf-8"))
+        return data, alerts
+
+    def route(self, data, key):
+        return next(r for r in data["routes"] if r["key"] == key)
+
+    # ---- 用例 ----
+    def test_first_run_is_baseline(self):
+        data, alerts = self.run_once()
+        self.assertTrue(data["health"]["ok"])
+        self.assertEqual(alerts, [])
+        self.assertEqual({r["key"] for r in data["routes"]}, {"HGH-YLX", "HGH-NNG", "HGH-ZHA"})
+        self.assertFalse(any(r["stale"] for r in data["routes"]))
+
+    def test_zero_price_is_dropped(self):
+        self.mode["zero_dates"] = {"2027-01-26"}
+        data, alerts = self.run_once()
+        for r in data["routes"]:
+            for day in r["days"]:
+                for offer in day["offers"]:
+                    self.assertGreater(offer["price"], 0)
+        self.assertFalse([a for a in alerts if a["kind"] != "gone" and a["price"] <= 0])
+
+    def test_transit_price_filtered_when_tongcheng_fails(self):
+        self.run_once()
+        self.mode["tongcheng"] = False
+        data, alerts = self.run_once()
+        ylx = self.route(data, "HGH-YLX")
+        self.assertEqual([d["date"] for d in ylx["days"]], DIRECT)
+        self.assertFalse([a for a in alerts if a["route"] == "HGH-YLX" and a["date"] in TRANSIT])
+
+    def test_stale_carryover_when_everything_fails(self):
+        first, _ = self.run_once()
+        before = {(a["route"], a["source"], a["date"], a["kind"], a["price"]) for a in
+                  json.loads((self.docs / "alerts.json").read_text(encoding="utf-8"))}
+        self.mode["tongcheng"] = False
+        self.mode["ctrip"] = False
+        data, alerts = self.run_once()
+        for r in data["routes"]:
+            self.assertTrue(r["stale"])
+            self.assertTrue(r["days"], "沿用上次数据时不能是空的")
+        self.assertFalse(data["health"]["ok"])
+        self.assertEqual(len(data["health"]["failed"]), 6)
+        after = {(a["route"], a["source"], a["date"], a["kind"], a["price"]) for a in alerts}
+        self.assertEqual(before, after, "全部抓取失败时不应该产生任何新提醒")
+
+    def test_rise_alert(self):
+        self.run_once()
+        self.mode["price"] = 1200  # +20%，超过 rise_pct=15%
+        _, alerts = self.run_once()
+        rises = [a for a in alerts if a["kind"] == "rise"]
+        self.assertTrue(rises)
+        self.assertTrue(all(a["price"] == 1200 for a in rises))
+
+    def test_target_alert_uses_route_threshold(self):
+        self.run_once()
+        self.mode["price"] = 950
+        _, alerts = self.run_once()
+        targets = [a for a in alerts if a["kind"] == "target"]
+        self.assertTrue(targets)
+        self.assertTrue(all(a["price"] == 950 for a in targets))
+
+    def test_gone_alert_when_date_disappears(self):
+        self.run_once()
+        self.mode["drop_dates"] = {"2027-01-30"}
+        _, alerts = self.run_once()
+        gone = [a for a in alerts if a["kind"] == "gone" and a["date"] == "2027-01-30"]
+        self.assertEqual(len(gone), 2, "同程和携程各报一次")
+
+    def test_trend_points(self):
+        self.run_once()
+        self.mode["price"] = 950
+        data, _ = self.run_once()
+        day = self.route(data, "HGH-YLX")["days"][0]
+        self.assertEqual([p["p"] for p in day["trend"]], [1000, 950])
+        self.assertEqual(len(day["trend"]), 2)
+
+    def test_no_push_without_token(self):
+        self.run_once()
+        self.mode["price"] = 900
+        self.run_once()
+        self.assertEqual(self.pushed, [], "没配 PUSHPLUS_TOKEN 时不应该推送")
+
+
+if __name__ == "__main__":
+    unittest.main()

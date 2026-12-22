@@ -372,19 +372,26 @@ def analyze_route(con, route, source, data, fetched_at, cfg):
         }
 
     window = {d: v for d, v in sorted(by_date.items()) if win["begin"] <= d <= win["end"]}
+    below = route.get("below_price", rules["below_price"])
+    rise_pct = rules.get("rise_pct")
     alerts = []
     alerted_dates = set()
     for d, item in (window.items() if not baseline else []):
         p = item["price"]
-        if p <= rules["below_price"]:
+        if p <= below:
             if record_alert(con, key, source, d, "target", p):
                 alerts.append({**item, "source": source, "kind": "target",
-                               "desc": f"低于目标价 ¥{rules['below_price']}"})
+                               "desc": f"低于目标价 ¥{below}"})
                 alerted_dates.add(d)
         if d in prev and prev[d] > p and p <= prev[d] * (1 - rules["drop_pct"]):
             if record_alert(con, key, source, d, "drop", p):
                 alerts.append({**item, "source": source, "kind": "drop",
                                "desc": f"较上次下降 ¥{prev[d] - p}（原 ¥{prev[d]}）"})
+                alerted_dates.add(d)
+        if rise_pct and d in prev and p >= prev[d] * (1 + rise_pct):
+            if record_alert(con, key, source, d, "rise", p):
+                alerts.append({**item, "source": source, "kind": "rise",
+                               "desc": f"较上次上涨 ¥{p - prev[d]}（原 ¥{prev[d]}）"})
                 alerted_dates.add(d)
         low, samples = historical_min(con, key, source, d, rules["lookback_days"], fetched_at)
         if low is not None and p < low and samples >= 3 and d not in alerted_dates:

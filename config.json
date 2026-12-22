@@ -48,6 +48,7 @@
   "rules": {
     "below_price": 1000,
     "drop_pct": 0.10,
+    "rise_pct": 0.15,
     "lookback_days": 60
   },
   "push": {

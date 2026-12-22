@@ -75,15 +75,26 @@ def main():
         "below_price": cfg["rules"]["below_price"],
         "routes": [],
         "alerts": [],
+        "health": {"ok": True, "failed": []},
     }
     new_history = []
     new_alerts = []
+    failures = []
+    prev_routes = {}
+    data_path = DOCS / "data.json"
+    if data_path.exists():
+        try:
+            prev_routes = {r["key"]: r for r in json.loads(data_path.read_text(encoding="utf-8")).get("routes", [])}
+        except (json.JSONDecodeError, OSError):
+            prev_routes = {}
+    rise_pct = cfg["rules"].get("rise_pct")
 
     for route in cfg["routes"]:
         if not route.get("enabled", True):
             continue
         key = watch.route_key(route)
         srcs = route.get("sources", ["tongcheng"])
+        below = route.get("below_price", cfg["rules"]["below_price"])
         latest = {}
         tongcheng_dates = set()
         seen = {}
@@ -100,7 +111,9 @@ def main():
                                                  if h["route"] == key and h["source"] == "tongcheng"
                                                  and win["begin"] <= h["date"] <= win["end"]}
                     if route.get("single_flight") and not direct:
-                        print(f"[携程] {route['label']}：无法确认直飞日，跳过（避免把中转价当直飞）")
+                        msg = "无法确认直飞日，跳过（避免把中转价当直飞）"
+                        print(f"[携程] {route['label']}：{msg}")
+                        failures.append({"route": key, "source": source, "error": msg})
                         continue
                     raw = [r for r in raw if win["begin"] <= r["flydate"] <= win["end"]
                            and (not direct or r["flydate"] in direct)]
@@ -108,6 +121,7 @@ def main():
                     continue
             except Exception as e:  # noqa: BLE001
                 print(f"[{watch.source_name(source)}] {e}")
+                failures.append({"route": key, "source": source, "error": str(e)})
                 continue
 
             window = {}
@@ -144,13 +158,13 @@ def main():
                     continue
                 p = it["price"]
                 if not baseline:
-                    if p <= cfg["rules"]["below_price"]:
+                    if p <= below:
                         k = (key, source, d, "target", p)
                         if k not in alert_keys:
                             alert_keys.add(k)
                             new_alerts.append({"ts": ts, "route": key, "source": source, "date": d,
                                                "kind": "target", "price": p,
-                                               "desc": f"低于目标价 ¥{cfg['rules']['below_price']}"})
+                                               "desc": f"低于目标价 ¥{below}"})
                     if d in prev and prev[d] > p and p <= prev[d] * (1 - cfg["rules"]["drop_pct"]):
                         k = (key, source, d, "drop", p)
                         if k not in alert_keys:
@@ -158,6 +172,13 @@ def main():
                             new_alerts.append({"ts": ts, "route": key, "source": source, "date": d,
                                                "kind": "drop", "price": p,
                                                "desc": f"较上次下降 ¥{prev[d] - p}（原 ¥{prev[d]}）"})
+                    if rise_pct and d in prev and p >= prev[d] * (1 + rise_pct):
+                        k = (key, source, d, "rise", p)
+                        if k not in alert_keys:
+                            alert_keys.add(k)
+                            new_alerts.append({"ts": ts, "route": key, "source": source, "date": d,
+                                               "kind": "rise", "price": p,
+                                               "desc": f"较上次上涨 ¥{p - prev[d]}（原 ¥{prev[d]}）"})
                     low_rows = [h["price"] for h in prev_entries
                                 if h["date"] == d and h["ts"] >= history_cut]
                     if len(set(h["ts"] for h in prev_entries if h["date"] == d)) >= 3 \
@@ -237,18 +258,29 @@ def main():
                 "connect_cost": route.get("connect_cost", 0),
                 "surcharge": route.get("surcharge", 190),
                 "single_flight": bool(route.get("single_flight")),
+                "below_price": below,
+                "stale": False,
                 "days": days,
             })
+        elif key in prev_routes:
+            stale = dict(prev_routes[key])
+            stale["stale"] = True
+            out["routes"].append(stale)
+            print(f"[{route['label']}] 本次没有数据，沿用上次结果并标记为过期")
 
     # ---- 价格走势：每个日期取近 N 次抓取的当日最低裸票价（跨平台取低） ----
     series = {}
     for h in history + new_history:
         series.setdefault((h["route"], h["date"]), {}).setdefault(h["ts"], []).append(h["price"])
     for r in out["routes"]:
+        if r.get("stale"):
+            continue
         for d in r["days"]:
             snaps = series.get((r["key"], d["date"]), {})
             d["trend"] = [{"t": t[5:16].replace("T", " "), "p": min(ps)}
                           for t, ps in sorted(snaps.items())[-TREND_POINTS:]]
+
+    out["health"] = {"ok": not failures, "failed": failures}
 
     # ---- 落盘 ----
     out["alerts"] = (new_alerts[::-1] + alerts_log)[:30]
@@ -265,13 +297,16 @@ def main():
 
     # ---- 推送 ----
     token = os.environ.get("PUSHPLUS_TOKEN", "").strip()
-    if new_alerts and token:
+    if (new_alerts or failures) and token:
         route_names = {r["key"]: r["label"] for r in out["routes"]}
         lines = [f"机票提醒 {now_cn().strftime('%m-%d %H:%M')}"]
         for a in new_alerts[:6]:
             price_txt = f"¥{a['price']}，" if a["kind"] != "gone" else ""
             lines.append(f"[{watch.source_name(a['source'])}] "
                          f"{route_names.get(a['route'], a['route'])} {a['date']} {price_txt}{a['desc']}")
+        for f in failures[:3]:
+            lines.append(f"抓取失败：{route_names.get(f['route'], f['route'])} / "
+                         f"{watch.source_name(f['source'])}（{f['error'][:40]}）")
         try:
             print("PushPlus:", watch.push_pushplus(token, "机票提醒", "\n".join(lines)))
         except Exception as e:  # noqa: BLE001
