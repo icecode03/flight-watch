@@ -187,6 +187,9 @@ main{max-width:1080px;margin:0 auto;padding:12px 14px 0}
 .advice .why{font-size:12px;color:var(--sub);margin-top:4px;line-height:1.6}
 .advice .conf{font-size:11px;color:var(--faint);margin-top:6px}
 .kvnote{font-size:12px;color:var(--sub);line-height:1.7;margin:6px 0 0}
+.hstrip{display:flex;gap:3px;flex-wrap:wrap;margin-top:2px}
+.hcell2{width:14px;height:22px;border-radius:3px;background:var(--good);cursor:default}
+.hcell2.bad{background:var(--bad)}
 .toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translate(-50%,12px);z-index:60;
   background:var(--ink);color:var(--bg);font-size:13px;padding:8px 14px;border-radius:8px;opacity:0;
   pointer-events:none;transition:opacity .18s ease,transform .18s ease}
@@ -1026,10 +1029,23 @@ function settingsHtml() {
       每约 30 分钟抓一次，是快照不是实时价。携程不返回航班号和时刻，备选线的携程行显示「时刻以平台为准」。</div>
   </div>
   <div class="blk">
+    <h4>数据源健康（最近 ${(d.runs || []).length} 次抓取）</h4>
+    ${healthStrip(d.runs || [])}
+    <div class="kvnote">绿=全部成功，红=有数据源失败。点格子看那次的时间。</div>
+  </div>
+  <div class="blk">
     <h4>关于</h4>
     <div class="kvnote">${esc(BRAND)} · 个人机票比价工具。价格仅供参考，下单以平台实时价为准；
       带 * 的航班时刻取自同程（该航线每日一班）。</div>
   </div>`;
+}
+
+function healthStrip(runs) {
+  if (!runs.length) return '<div class="kvnote">还没有运行记录</div>';
+  const cells = runs.map(r =>
+    `<span class="hcell2 ${r.ok ? 'ok' : 'bad'}" title="${esc((r.ts || '').replace('T', ' ').slice(5, 16))}${
+      r.ok ? ' 全部成功' : ' 失败 ' + (r.failed || 0) + ' 个源'}"></span>`).join('');
+  return `<div class="hstrip">${cells}</div>`;
 }
 
 function openMore() {

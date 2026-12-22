@@ -226,6 +226,60 @@ class WebFetchFlow(unittest.TestCase):
         self.run_once()
         self.assertEqual(len(self.pushed), 1, "同一天不应该重复推摘要")
 
+    def test_runs_record_kept(self):
+        self.run_once()
+        data, _ = self.run_once()
+        self.assertEqual(len(data["runs"]), 2)
+        self.assertTrue(data["runs"][-1]["ok"])
+        self.assertEqual(data["runs"][-1]["failed"], 0)
+
+    def test_runs_record_capped_at_24(self):
+        for _ in range(26):
+            data, _ = self.run_once()
+        self.assertEqual(len(data["runs"]), 24)
+
+    def _patch_cfg(self, **overrides):
+        original = watch.load_config
+
+        def patched(path):
+            cfg = original(path)
+            cfg.update(overrides)
+            return cfg
+
+        self.addCleanup(setattr, watch, "load_config", original)
+        watch.load_config = patched
+
+    def test_drop_min_suppresses_small_absolute_drop(self):
+        # 把绝对额门槛抬高到 500：12% 的降幅（120 元）虽然过了百分比，但不足 500，不该提醒
+        self._patch_cfg(rules={**watch.load_config(BASE_DIR / "config.json")["rules"], "drop_min": 500})
+        self.run_once()
+        self.mode["price"] = 880  # 1000 -> 880，降 12%
+        _, alerts = self.run_once()
+        self.assertFalse([a for a in alerts if a["kind"] == "drop"])
+
+    def test_drop_alert_when_absolute_min_met(self):
+        self.run_once()
+        self.mode["price"] = 880  # 降 12% 且 120 >= 默认 drop_min 30
+        _, alerts = self.run_once()
+        self.assertTrue([a for a in alerts if a["kind"] == "drop"])
+
+    def test_quiet_hours_suppress_digest(self):
+        os.environ["PUSHPLUS_TOKEN"] = "dummy"
+        self.addCleanup(os.environ.pop, "PUSHPLUS_TOKEN", None)
+        self.mode["price"] = 1200
+        # 测试时钟是 10 点，把免打扰设成 9–11 点，摘要应被抑制
+        self._patch_cfg(push_daily=True, quiet_hours=[9, 11])
+        self.run_once()
+        self.assertEqual(self.pushed, [], "免打扰时段内不应推摘要")
+
+    def test_digest_outside_quiet_hours(self):
+        os.environ["PUSHPLUS_TOKEN"] = "dummy"
+        self.addCleanup(os.environ.pop, "PUSHPLUS_TOKEN", None)
+        self.mode["price"] = 1200
+        self._patch_cfg(push_daily=True, quiet_hours=[23, 7])
+        self.run_once()
+        self.assertEqual(len(self.pushed), 1, "非免打扰时段应推摘要")
+
 
 if __name__ == "__main__":
     unittest.main()

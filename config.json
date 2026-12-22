@@ -48,7 +48,9 @@
   "rules": {
     "below_price": 1000,
     "drop_pct": 0.10,
+    "drop_min": 30,
     "rise_pct": 0.15,
+    "rise_min": 50,
     "lookback_days": 60
   },
   "push": {
@@ -56,5 +58,6 @@
     "pushplus_env": "PUSHPLUS_TOKEN"
   },
   "push_daily": false,
+  "quiet_hours": [23, 7],
   "db_path": "data/prices.db"
 }

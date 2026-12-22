@@ -71,12 +71,14 @@ def main():
 
     prev_routes = {}
     prev_push = {}
+    prev_runs = []
     data_path = DOCS / "data.json"
     if data_path.exists():
         try:
             prev_data = json.loads(data_path.read_text(encoding="utf-8"))
             prev_routes = {r["key"]: r for r in prev_data.get("routes", [])}
             prev_push = prev_data.get("push_state", {}) or {}
+            prev_runs = prev_data.get("runs", []) or []
         except (json.JSONDecodeError, OSError):
             prev_routes = {}
 
@@ -89,6 +91,7 @@ def main():
         "alerts": [],
         "health": {"ok": True, "failed": []},
         "push_state": dict(prev_push),
+        "runs": [],
     }
     new_history = []
     new_alerts = []
@@ -171,14 +174,18 @@ def main():
                             new_alerts.append({"ts": ts, "route": key, "source": source, "date": d,
                                                "kind": "target", "price": p,
                                                "desc": f"低于目标价 ¥{below}"})
-                    if d in prev and prev[d] > p and p <= prev[d] * (1 - cfg["rules"]["drop_pct"]):
+                    drop_min = cfg["rules"].get("drop_min", 0)
+                    if d in prev and prev[d] > p and p <= prev[d] * (1 - cfg["rules"]["drop_pct"]) \
+                            and (prev[d] - p) >= drop_min:
                         k = (key, source, d, "drop", p)
                         if k not in alert_keys:
                             alert_keys.add(k)
                             new_alerts.append({"ts": ts, "route": key, "source": source, "date": d,
                                                "kind": "drop", "price": p,
                                                "desc": f"较上次下降 ¥{prev[d] - p}（原 ¥{prev[d]}）"})
-                    if rise_pct and d in prev and p >= prev[d] * (1 + rise_pct):
+                    rise_min = cfg["rules"].get("rise_min", 0)
+                    if rise_pct and d in prev and p >= prev[d] * (1 + rise_pct) \
+                            and (p - prev[d]) >= rise_min:
                         k = (key, source, d, "rise", p)
                         if k not in alert_keys:
                             alert_keys.add(k)
@@ -296,6 +303,7 @@ def main():
                 d["high60"] = max(recent)
 
     out["health"] = {"ok": not failures, "failed": failures}
+    out["runs"] = (prev_runs + [{"ts": ts, "ok": not failures, "failed": len(failures)}])[-24:]
 
     # ---- 落盘 ----
     out["alerts"] = (new_alerts[::-1] + alerts_log)[:30]
@@ -313,28 +321,32 @@ def main():
     # ---- 推送 ----
     token = os.environ.get("PUSHPLUS_TOKEN", "").strip()
     if token:
-        today = now_cn().date().isoformat()
-        route_names = {r["key"]: r["label"] for r in out["routes"]}
+        now = now_cn()
+        today = now.date().isoformat()
+        short = {"HGH-YLX": "玉林", "HGH-NNG": "南宁", "HGH-ZHA": "湛江"}
+        route_names = {r["key"]: short.get(r["key"], r["label"]) for r in out["routes"]}
+        quiet = cfg.get("quiet_hours") or []
+        in_quiet = len(quiet) == 2 and (now.hour >= quiet[0] or now.hour < quiet[1])
         title = text = None
         if new_alerts or failures:
-            lines = [f"机票提醒 {now_cn().strftime('%m-%d %H:%M')}"]
+            lines = [f"机票提醒 {now.strftime('%m-%d %H:%M')}"]
             for a in new_alerts[:6]:
                 price_txt = f"¥{a['price']}，" if a["kind"] != "gone" else ""
                 lines.append(f"[{watch.source_name(a['source'])}] "
-                             f"{route_names.get(a['route'], a['route'])} {a['date']} {price_txt}{a['desc']}")
+                             f"{route_names.get(a['route'], a['route'])} {a['date'][5:]} {price_txt}{a['desc']}")
             for f in failures[:3]:
                 lines.append(f"抓取失败：{route_names.get(f['route'], f['route'])} / "
-                             f"{watch.source_name(f['source'])}（{f['error'][:40]}）")
+                             f"{watch.source_name(f['source'])}")
             title, text = "机票提醒", "\n".join(lines)
-        elif cfg.get("push_daily") and prev_push.get("last_daily") != today:
+        elif cfg.get("push_daily") and prev_push.get("last_daily") != today and not in_quiet:
             win = cfg["monitor_window"]
-            lines = [f"飞比每日摘要 {now_cn().strftime('%m-%d %H:%M')}",
+            lines = [f"飞比每日摘要 {now.strftime('%m-%d %H:%M')}",
                      f"窗口 {win['begin'][5:]}–{win['end'][5:]}，阈值 ¥{cfg['rules']['below_price']}"]
             for r in out["routes"]:
                 if r.get("stale") or not r.get("days"):
                     continue
                 best = min(r["days"], key=lambda x: x["total_min"])
-                lines.append(f"{r['label']}：最低 ¥{best['total_min']}"
+                lines.append(f"{route_names.get(r['key'], r['label'])} 最低 ¥{best['total_min']}"
                              f"（{best['date'][5:]} {best['week']}，裸票 ¥{best['min']}）")
             lines.append("详情 https://icecode03.github.io/flight-watch/")
             title, text = "飞比每日摘要", "\n".join(lines)
