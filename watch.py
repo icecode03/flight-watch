@@ -264,9 +264,10 @@ def route_key(route):
 
 def parse_price(value):
     try:
-        return int(round(float(value)))
+        p = int(round(float(value)))
     except (TypeError, ValueError):
         return None
+    return p if p > 0 else None  # 0 价是接口的空值/占位，不能当真实报价
 
 
 def discount_text(value):
@@ -303,6 +304,14 @@ def store_rows(con, key, source, fetched_at, rows):
         "VALUES (?,?,?,?,?,?,?,?,?)", payload)
     con.commit()
     return len(payload)
+
+
+def known_direct_dates(con, key, win):
+    """同程历史里出现过的直飞日。携程在非直飞日只返回中转组合价，必须按直飞日过滤。"""
+    cur = con.execute(
+        "SELECT DISTINCT fly_date FROM price_history WHERE route=? AND source='tongcheng' "
+        "AND fly_date BETWEEN ? AND ?", (key, win["begin"], win["end"]))
+    return {d for d, in cur}
 
 
 def previous_snapshot(con, key, source, before_ts):
@@ -346,6 +355,7 @@ def analyze_route(con, route, source, data, fetched_at, cfg):
     baseline = not prev
 
     by_date = {}
+    seen = {r.get("flydate") for r in data if r.get("flydate")}
     for r in data:
         d = r.get("flydate")
         p = parse_price(r.get("price"))
@@ -383,7 +393,9 @@ def analyze_route(con, route, source, data, fetched_at, cfg):
 
     today = date.today().isoformat()
     for d in sorted(prev):
-        if not (win["begin"] <= d <= win["end"]) or d < today or d in by_date:
+        if not by_date:  # 本次该来源没拿到任何数据，不能当成"航班消失"
+            break
+        if not (win["begin"] <= d <= win["end"]) or d < today or d in seen:
             continue
         if record_alert(con, key, source, d, "gone", 0):
             alerts.append({"date": d, "week": "", "flightno": "", "dep": "", "arr": "",
@@ -855,9 +867,12 @@ def cmd_once(cfg, config_dir, no_push):
                 elif source == "ctrip":
                     raw = fetch_ctrip(route, cfg)
                     win = cfg["monitor_window"]
+                    direct = tongcheng_dates or known_direct_dates(con, key, win)
+                    if route.get("single_flight") and not direct:
+                        raise RuntimeError(f"{route['label']} / 携程：无法确认直飞日，跳过（避免把中转价当直飞）")
                     data = [r for r in raw
                             if win["begin"] <= r["flydate"] <= win["end"]
-                            and (not tongcheng_dates or r["flydate"] in tongcheng_dates)]
+                            and (not direct or r["flydate"] in direct)]
                     log(f"  {route['label']} / 携程：窗口内保留 {len(data)} 天（已过滤中转日）")
                 else:
                     log(f"  未知数据源 {source}，跳过")

@@ -52,9 +52,20 @@ def main():
     cfg = watch.load_config(BASE_DIR / "config.json")
     DOCS.mkdir(exist_ok=True)
     ts = now_cn().isoformat(timespec="seconds")
-    history = load_jsonl(DOCS / "history.jsonl")
+    history = [h for h in load_jsonl(DOCS / "history.jsonl") if h.get("price", 0) > 0]
     history_cut = (now_cn() - timedelta(days=180)).isoformat(timespec="seconds")
     alerts_log = json.loads((DOCS / "alerts.json").read_text(encoding="utf-8")) if (DOCS / "alerts.json").exists() else []
+    # 0 价是接口空值，历史上误触发过假提醒，加载时清掉
+    alerts_log = [a for a in alerts_log if a.get("kind") == "gone" or a.get("price", 0) > 0]
+    # 单航班航线：携程在非直飞日只给中转组合价，历史和提醒里的这类记录一并清掉
+    single = {watch.route_key(r) for r in cfg["routes"] if r.get("single_flight")}
+    direct_pairs = {(h["route"], h["date"]) for h in history if h["source"] == "tongcheng"}
+    history = [h for h in history
+               if not (h["route"] in single and h["source"] == "ctrip"
+                       and (h["route"], h["date"]) not in direct_pairs)]
+    alerts_log = [a for a in alerts_log
+                  if not (a["route"] in single and a["source"] == "ctrip"
+                          and (a["route"], a["date"]) not in direct_pairs)]
     alert_keys = {(a["route"], a["source"], a["date"], a["kind"], a["price"]) for a in alerts_log}
 
     out = {
@@ -74,6 +85,7 @@ def main():
         srcs = route.get("sources", ["tongcheng"])
         latest = {}
         tongcheng_dates = set()
+        seen = {}
 
         for source in srcs:
             try:
@@ -83,8 +95,14 @@ def main():
                 elif source == "ctrip":
                     raw = watch.fetch_ctrip(route, cfg)
                     win = cfg["monitor_window"]
+                    direct = tongcheng_dates or {h["date"] for h in history
+                                                 if h["route"] == key and h["source"] == "tongcheng"
+                                                 and win["begin"] <= h["date"] <= win["end"]}
+                    if route.get("single_flight") and not direct:
+                        print(f"[携程] {route['label']}：无法确认直飞日，跳过（避免把中转价当直飞）")
+                        continue
                     raw = [r for r in raw if win["begin"] <= r["flydate"] <= win["end"]
-                           and (not tongcheng_dates or r["flydate"] in tongcheng_dates)]
+                           and (not direct or r["flydate"] in direct)]
                 else:
                     continue
             except Exception as e:  # noqa: BLE001
@@ -92,6 +110,7 @@ def main():
                 continue
 
             window = {}
+            seen[source] = {r.get("flydate") for r in raw if r.get("flydate")}
             for r in raw:
                 d = r.get("flydate")
                 p = watch.parse_price(r.get("price"))
@@ -148,10 +167,10 @@ def main():
                             new_alerts.append({"ts": ts, "route": key, "source": source, "date": d,
                                                "kind": "low", "price": p, "desc": "近段历史新低"})
 
-            if not baseline:
+            if not baseline and window:  # 本次该来源没拿到任何数据，不能当成"航班消失"
                 today = now_cn().date().isoformat()
                 for d in prev:
-                    if d < today or d in window:
+                    if d < today or d in window or d in seen.get(source, ()):
                         continue
                     if not (win["begin"] <= d <= win["end"]):
                         continue
