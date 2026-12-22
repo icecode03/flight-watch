@@ -51,7 +51,10 @@
     "drop_min": 30,
     "rise_pct": 0.15,
     "rise_min": 50,
-    "lookback_days": 60
+    "lookback_days": 60,
+    "transit_gap_pct": 0.10,
+    "transit_deal_pct": 0.25,
+    "max_direct_minutes": 360
   },
   "push": {
     "wecom_webhook_env": "WECOM_WEBHOOK",

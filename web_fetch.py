@@ -49,6 +49,39 @@ def save_json(path, obj):
     path.write_text(json.dumps(obj, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def _minutes(dep, arr):
+    """起飞/到达（"YYYY-MM-DD HH:MM"）算时长分钟数；解析不了返回 None。"""
+    try:
+        d1 = datetime.strptime(dep, "%Y-%m-%d %H:%M")
+        d2 = datetime.strptime(arr, "%Y-%m-%d %H:%M")
+        return int((d2 - d1).total_seconds() // 60)
+    except (ValueError, TypeError):
+        return None
+
+
+def _tongcheng_direct(route, r, cfg):
+    """同程条目是否直飞：经停/中转时长为 0、单一航班号、时长不超阈值。"""
+    if r.get("lowestflyspan") not in (0, None, "0", ""):
+        return False
+    fno = str(r.get("flightno") or "").strip()
+    if not fno or any(sep in fno for sep in ("/", "+", " ", ",")):
+        return False
+    max_min = route.get("max_direct_minutes", cfg["rules"].get("max_direct_minutes", 360))
+    mins = _minutes(r.get("flytime"), r.get("arrtime"))
+    return not (mins is not None and mins > max_min)
+
+
+def _classify_ctrip(window, ref_window, cfg):
+    """携程不返回航班信息：比同程同日直飞价低出一截，就按中转处理（宁可保守）。"""
+    gap = cfg["rules"].get("transit_gap_pct", 0.10)
+    for d, it in window.items():
+        ref = ref_window.get(d)
+        if ref and ref.get("direct"):
+            it["direct"] = not (it["price"] < ref["price"] * (1 - gap))
+        else:
+            it["direct"] = True  # 没有可核对的直飞基准，暂按直飞处理
+
+
 def main():
     cfg = watch.load_config(BASE_DIR / "config.json")
     DOCS.mkdir(exist_ok=True)
@@ -148,7 +181,10 @@ def main():
                     "arr": watch.clock(r.get("arrtime")),
                     "price": p,
                     "discount": watch.discount_text(r.get("discount")),
+                    "direct": _tongcheng_direct(route, r, cfg) if source == "tongcheng" else True,
                 }
+            if source == "ctrip":
+                _classify_ctrip(window, latest.get("tongcheng", {}), cfg)
             if window:
                 latest[source] = window
 
@@ -165,6 +201,8 @@ def main():
             for d, it in window.items():
                 if not (win["begin"] <= d <= win["end"]):
                     continue
+                if not it.get("direct", True):
+                    continue  # 中转价不参与提醒
                 p = it["price"]
                 if not baseline:
                     if p <= below:
@@ -241,28 +279,43 @@ def main():
                     "total": watch.est_total(route, m["prices"][s]),
                     "flightno": fno, "dep": dep, "arr": arr,
                     "discount": disc, "star": star,
+                    "transit": not det.get("direct", True),
                 })
             if not offers:
                 continue
-            minp = min(o["price"] for o in offers)
-            maxp = max(o["price"] for o in offers)
+            direct_offers = [o for o in offers if not o["transit"]]
+            transit_offers = [o for o in offers if o["transit"]]
+            pool = direct_offers or offers  # 全是中转时退回全部，避免当天没价格
+            minp = min(o["price"] for o in pool)
+            maxp = max(o["price"] for o in pool)
             for o in offers:
                 o["diff"] = o["price"] - minp
-                o["best"] = o["diff"] == 0
-            winners = [o["name"] for o in offers if o["best"]]
+                o["best"] = (o in pool) and o["price"] == minp
+            winners = [o["name"] for o in pool if o["price"] == minp]
+            transit_min = min((o["price"] for o in transit_offers), default=None)
+            deal_pct = cfg["rules"].get("transit_deal_pct", 0.25)
+            transit_deal = bool(transit_min is not None and direct_offers
+                                 and transit_min <= minp * (1 - deal_pct))
             # 两个平台价差超过 35%：可能是不同航班或中转组合，页面提示核对
-            suspect = len(offers) > 1 and minp <= maxp * 0.65
+            all_min = min(o["price"] for o in offers)
+            all_max = max(o["price"] for o in offers)
+            suspect = len(offers) > 1 and all_min <= all_max * 0.65
             days.append({
                 "date": d, "week": m["week"], "offers": offers,
                 "min": minp, "total_min": watch.est_total(route, minp),
                 "min_sources": winners,
                 "suspect": suspect,
+                "has_transit": bool(transit_offers),
+                "transit_min": transit_min,
+                "transit_deal": transit_deal,
                 "summary": f"窗口最低 ¥{minp}（{d[5:]} {m['week']} · {'/'.join(winners)}），"
                            f"总价约 ¥{watch.est_total(route, minp)}",
             })
 
         for source, window in latest.items():
             for d, it in window.items():
+                if not it.get("direct", True):
+                    continue  # 中转价不进历史，避免污染走势与近 60 天区间
                 new_history.append({"ts": ts, "route": key, "source": source,
                                     "date": d, "price": it["price"]})
 

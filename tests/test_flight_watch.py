@@ -281,5 +281,52 @@ class WebFetchFlow(unittest.TestCase):
         self.assertEqual(len(self.pushed), 1, "非免打扰时段应推摘要")
 
 
+class DirectTransit(unittest.TestCase):
+    """直飞/中转判定：同程看经停时长与航班号，携程按与同程直飞价的差距推断。"""
+
+    RULES = {"transit_gap_pct": 0.10, "transit_deal_pct": 0.25, "max_direct_minutes": 360}
+
+    def test_tongcheng_direct(self):
+        route = {"from": "HGH", "to": "NNG"}
+        row = {"flightno": "CZ5560", "flytime": "2027-01-23 21:05",
+               "arrtime": "2027-01-24 00:10", "lowestflyspan": 0}
+        self.assertTrue(web_fetch._tongcheng_direct(route, row, {"rules": self.RULES}))
+
+    def test_tongcheng_transit_by_span(self):
+        route = {"from": "HGH", "to": "NNG"}
+        row = {"flightno": "CZ5560", "flytime": "2027-01-23 21:05",
+               "arrtime": "2027-01-24 00:10", "lowestflyspan": 95}
+        self.assertFalse(web_fetch._tongcheng_direct(route, row, {"rules": self.RULES}))
+
+    def test_tongcheng_transit_by_multi_flightno(self):
+        route = {"from": "HGH", "to": "NNG"}
+        row = {"flightno": "CZ5560/CA1234", "flytime": "2027-01-23 21:05",
+               "arrtime": "2027-01-24 00:10", "lowestflyspan": 0}
+        self.assertFalse(web_fetch._tongcheng_direct(route, row, {"rules": self.RULES}))
+
+    def test_tongcheng_transit_by_long_duration(self):
+        route = {"from": "HGH", "to": "NNG"}
+        row = {"flightno": "CZ5560", "flytime": "2027-01-23 06:00",
+               "arrtime": "2027-01-23 20:00", "lowestflyspan": 0}  # 14 小时
+        self.assertFalse(web_fetch._tongcheng_direct(route, row, {"rules": self.RULES}))
+
+    def test_ctrip_cheaper_is_transit(self):
+        ref = {"2027-01-24": {"price": 1136, "direct": True}}
+        win = {"2027-01-24": {"price": 895, "direct": True}}
+        web_fetch._classify_ctrip(win, ref, {"rules": self.RULES})
+        self.assertFalse(win["2027-01-24"]["direct"], "便宜 21% 应判为中转")
+
+    def test_ctrip_similar_stays_direct(self):
+        ref = {"2027-01-24": {"price": 1136, "direct": True}}
+        win = {"2027-01-24": {"price": 1150, "direct": True}}
+        web_fetch._classify_ctrip(win, ref, {"rules": self.RULES})
+        self.assertTrue(win["2027-01-24"]["direct"], "同价应按直飞处理")
+
+    def test_ctrip_without_reference_stays_direct(self):
+        win = {"2027-01-24": {"price": 895, "direct": True}}
+        web_fetch._classify_ctrip(win, {}, {"rules": self.RULES})
+        self.assertTrue(win["2027-01-24"]["direct"], "无基准时暂按直飞")
+
+
 if __name__ == "__main__":
     unittest.main()
