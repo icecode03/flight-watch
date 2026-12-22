@@ -162,6 +162,13 @@ main{max-width:1080px;margin:0 auto;padding:12px 14px 0}
 .delta{font-size:11px;font-weight:600;white-space:nowrap}
 .delta.down{color:var(--good)}
 .delta.up{color:var(--warn)}
+.tag60{font-size:11px;font-weight:600;color:var(--good);background:var(--good-soft);border-radius:5px;
+  padding:0 5px;white-space:nowrap}
+.range{position:relative;height:6px;border-radius:99px;background:var(--line);margin:10px 0 6px}
+.range .fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;
+  background:color-mix(in srgb,var(--accent) 28%,transparent)}
+.range i{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;
+  background:var(--accent);box-shadow:0 0 0 2px var(--surface)}
 .row.none{color:var(--faint);min-height:48px;padding:8px 14px}
 .row.none .name{color:var(--faint);font-weight:500}
 .row.none .r small{font-size:12px}
@@ -487,6 +494,19 @@ function delta(trend) {
   return {diff: b - a, dir: b < a ? 'down' : 'up'};
 }
 
+function lookback() { return (state.data && state.data.lookback_days) || 60; }
+function isLowest(day) { return day.low60 != null && day.min <= day.low60; }
+function rangeBlock(day) {
+  if (day.low60 == null || day.high60 == null || day.high60 <= day.low60) return '';
+  const pct = Math.max(0, Math.min(100, Math.round((day.min - day.low60) / (day.high60 - day.low60) * 100)));
+  return `<div class="blk">
+    <h4>近 ${lookback()} 天价格区间（裸票）</h4>
+    <div class="range"><span class="fill" style="width:${pct}%"></span><i style="left:${pct}%"></i></div>
+    <div class="sparkmeta"><span>低 ¥${day.low60}</span><span>当前 ¥${day.min}</span><span>高 ¥${day.high60}</span></div>
+    ${isLowest(day) ? `<div class="hint">现在就是近 ${lookback()} 天最低</div>` : ''}
+  </div>`;
+}
+
 function visibleCards(m) {
   const below = state.data.below_price;
   let cards = m.cards;
@@ -633,13 +653,14 @@ function renderRow(row, card, m) {
   ).join('');
   const dl = delta(d.trend);
   const dlHtml = dl ? `<span class="delta ${dl.dir} num">${dl.dir === 'down' ? '↓' : '↑'}¥${Math.abs(dl.diff)}</span>` : '';
+  const lowTag = isLowest(d) ? `<span class="tag60">近 ${lookback()} 天最低</span>` : '';
   const sub = r.connect_cost ? `含税 ¥${d.min + r.surcharge} + 接驳 ¥${r.connect_cost}` : '含税';
   const staleTag = r.stale ? '<span class="meta warn">数据未更新</span>' : '';
   return `<button type="button" class="row${win ? ' win' : ''}" data-sheet="${esc(r.key)}|${esc(d.date)}">
     <div class="l">
       <div class="t"><span class="name">${esc(shortName(r))}</span>
         ${r.tag ? `<span class="meta">${esc(r.tag)}</span>` : ''}${staleTag}</div>
-      <div class="s">${plats}${dlHtml}</div>
+      <div class="s">${plats}${dlHtml}${lowTag}</div>
     </div>
     <div class="r"><b class="num">${yen(row.total)}</b><small>${esc(sub)}</small></div>
   </button>`;
@@ -709,11 +730,12 @@ function renderRoute(m, key) {
     const rows = offers.map(o => {
       const t = (o.dep || o.arr) ? `${esc(o.flightno)}${esc(o.star)} ${esc(o.dep)}→${esc(o.arr)}` : '时刻以平台为准';
       const dl = delta(d.trend);
+      const lowTag = isLowest(d) ? `<span class="tag60">近 ${lookback()} 天最低</span>` : '';
       return `<button type="button" class="row${o.best ? ' win' : ''}" data-sheet="${esc(r.key)}|${esc(d.date)}">
         <div class="l">
           <div class="t"><span class="name">${esc(o.name)}</span>
             ${o.discount ? `<span class="meta">${esc(o.discount)}</span>` : ''}</div>
-          <div class="s"><span class="num">${t}</span>${dl ? `<span class="delta ${dl.dir} num">${dl.dir === 'down' ? '↓' : '↑'}¥${Math.abs(dl.diff)}</span>` : ''}</div>
+          <div class="s"><span class="num">${t}</span>${dl ? `<span class="delta ${dl.dir} num">${dl.dir === 'down' ? '↓' : '↑'}¥${Math.abs(dl.diff)}</span>` : ''}${lowTag}</div>
         </div>
         <div class="r"><b class="num">${yen(o.price)}</b><small>含税约 ¥${o.total}</small></div>
       </button>`;
@@ -856,6 +878,7 @@ function openSheet(key) {
     ${hints.join('')}
     ${reco}
     <div class="blk"><h4>平台对比</h4>${platRows}</div>
+    ${rangeBlock(day)}
     <details class="blk fold"><summary>费用拆解</summary>
       <div class="kvs">
         <div class="kv"><span>裸票（${esc(day.min_sources.join('/'))}）</span><b class="num">¥${day.min}</b></div>

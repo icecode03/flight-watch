@@ -73,6 +73,7 @@ def main():
         "generated_at": ts,
         "window": cfg["monitor_window"],
         "below_price": cfg["rules"]["below_price"],
+        "lookback_days": cfg["rules"].get("lookback_days", 60),
         "routes": [],
         "alerts": [],
         "health": {"ok": True, "failed": []},
@@ -268,10 +269,11 @@ def main():
             out["routes"].append(stale)
             print(f"[{route['label']}] 本次没有数据，沿用上次结果并标记为过期")
 
-    # ---- 价格走势：每个日期取近 N 次抓取的当日最低裸票价（跨平台取低） ----
+    # ---- 价格走势与近 N 天区间：每个日期按快照取当日最低裸票价（跨平台取低） ----
     series = {}
     for h in history + new_history:
         series.setdefault((h["route"], h["date"]), {}).setdefault(h["ts"], []).append(h["price"])
+    range_cut = (now_cn() - timedelta(days=cfg["rules"].get("lookback_days", 60))).isoformat(timespec="seconds")
     for r in out["routes"]:
         if r.get("stale"):
             continue
@@ -279,6 +281,10 @@ def main():
             snaps = series.get((r["key"], d["date"]), {})
             d["trend"] = [{"t": t[5:16].replace("T", " "), "p": min(ps)}
                           for t, ps in sorted(snaps.items())[-TREND_POINTS:]]
+            recent = [min(ps) for t, ps in snaps.items() if t >= range_cut]
+            if recent:
+                d["low60"] = min(recent)
+                d["high60"] = max(recent)
 
     out["health"] = {"ok": not failures, "failed": failures}
 

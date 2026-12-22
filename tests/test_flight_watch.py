@@ -177,6 +177,15 @@ class WebFetchFlow(unittest.TestCase):
         self.assertEqual([p["p"] for p in day["trend"]], [1000, 950])
         self.assertEqual(len(day["trend"]), 2)
 
+    def test_lookback_range(self):
+        self.run_once()
+        self.mode["price"] = 950
+        data, _ = self.run_once()
+        day = self.route(data, "HGH-YLX")["days"][0]
+        self.assertEqual(day["low60"], 950)
+        self.assertEqual(day["high60"], 1000)
+        self.assertEqual(data["lookback_days"], 60)
+
     def test_no_push_without_token(self):
         self.run_once()
         self.mode["price"] = 900
