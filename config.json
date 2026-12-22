@@ -22,14 +22,12 @@
       "enabled": true
     },
     {
-      "label": "杭州→湛江（备选，另加火车）",
+      "label": "杭州→湛江（备选，有人接）",
       "from": "HGH",
       "to": "ZHA",
       "tag": "备选 · 每日有班",
       "sources": ["tongcheng", "ctrip"],
       "surcharge": 190,
-      "connect_cost": 30,
-      "connect_note": "湛江→玉林普速列车约2.5小时（无动车直达）",
       "enabled": true
     },
     {
