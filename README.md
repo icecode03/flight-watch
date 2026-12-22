@@ -28,6 +28,8 @@ GitHub Actions 定时抓同程 + 携程的最低价，GitHub Pages 提供手机�
 - 桌面端自动切换成比价矩阵（行=日期，列=航线，价格梯度着色，点表头排序）
 - 深色模式（跟随系统，也可手动切换）、可安装到手机主屏幕（PWA）、离线时显示最近一次缓存的数据
 - 数据过期、抓取失败、离线三种状态都有明确提示
+- 距监控窗口开始还有几天的倒计时；每天一个「复制」按钮，一键把当天三条线的价格复制成文本
+- 同一天两个平台价差超过 35% 时标记「两平台价差大」，提醒可能是不同航班或中转组合
 - 最近提醒列表
 
 ## 提醒规则
@@ -41,7 +43,9 @@ GitHub Actions 定时抓同程 + 携程的最低价，GitHub Pages 提供手机�
 | 航班消失 | 窗口内某天从日历里查不到了（可能售罄或调班） |
 | 抓取失败 | 某个数据源本次失败（推送里会带一句说明） |
 
-同一条提醒（航线+平台+日期+类型+价格）只发一次。推送渠道：PushPlus（`PUSHPLUS_TOKEN`）或企业微信群机器人（`WECOM_WEBHOOK`），都是环境变量，脚本每次运行读取。
+同一条提醒（航线+平台+日期+类型+价格）只发一次。`push_daily` 设为 `true` 时，每天还会推一条各航线最低价的摘要（同一天只推一次）。
+
+推送渠道：PushPlus（`PUSHPLUS_TOKEN`）或企业微信群机器人（`WECOM_WEBHOOK`），都是环境变量，脚本每次运行读取。**线上要在仓库 Settings → Secrets and variables → Actions 里加上对应 Secret 才会真的推送**——目前仓库里没有配置任何 Secret，所以提醒只出现在页面上。
 
 数据质量保护：
 
@@ -79,7 +83,7 @@ python watch.py --history HGH-YLX 2027-01-28
 - `routes[]`：`label` / `from` / `to` / `sources`（`tongcheng`、`ctrip`）/ `surcharge` / `connect_cost` / `connect_note` / `single_flight` / `below_price`（可选，覆盖全局阈值）/ `enabled`
 - `monitor_window`：只对这个区间内的票价发提醒、页面只展示这个区间
 - `rules`：`below_price` / `drop_pct` / `rise_pct` / `lookback_days`
-- `push_daily`：`false` 表示没触发规则就不推送
+- `push_daily`：`false` 表示没触发规则就不推送；`true` 时每天推一条摘要
 - `query.end_date`：抓取日历的截止日期
 
 ## 目录
