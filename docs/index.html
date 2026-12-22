@@ -168,6 +168,25 @@ main{max-width:1080px;margin:0 auto;padding:12px 14px 0}
 .copy:hover{background:var(--line-soft);color:var(--ink)}
 .copy svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 .tag-suspect{font-size:11px;color:var(--warn);background:var(--warn-soft);border-radius:5px;padding:0 5px;white-space:nowrap}
+.tag-hit{font-size:11px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:5px;
+  padding:0 5px;white-space:nowrap}
+.btnwide{display:block;width:100%;height:38px;border:1px solid var(--line);border-radius:8px;background:var(--surface);
+  font-size:13.5px;color:var(--ink)}
+.btnwide:hover{background:var(--surface-2)}
+.btnwide.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.targetrow{display:flex;gap:8px;align-items:center}
+.targetrow input{flex:1;min-width:0;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--surface);
+  color:var(--ink);font:inherit;font-size:14px;padding:0 10px}
+.targetrow button{flex:0 0 auto;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+.targetrow button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.advice{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface-2)}
+.advice .a{font-size:14.5px;font-weight:650}
+.advice .a.buy{color:var(--good)}
+.advice .a.wait{color:var(--warn)}
+.advice .a.soon{color:var(--bad)}
+.advice .why{font-size:12px;color:var(--sub);margin-top:4px;line-height:1.6}
+.advice .conf{font-size:11px;color:var(--faint);margin-top:6px}
+.kvnote{font-size:12px;color:var(--sub);line-height:1.7;margin:6px 0 0}
 .toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translate(-50%,12px);z-index:60;
   background:var(--ink);color:var(--bg);font-size:13px;padding:8px 14px;border-radius:8px;opacity:0;
   pointer-events:none;transition:opacity .18s ease,transform .18s ease}
@@ -348,6 +367,10 @@ footer{color:var(--faint);font-size:11.5px;line-height:1.7;margin:16px 2px 0}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
            stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
     </button>
+    <button class="iconbtn" id="more" type="button" aria-label="设置与说明" title="设置与说明">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+           stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
     <button class="iconbtn" id="refresh" type="button" aria-label="刷新数据">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
            stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
@@ -410,6 +433,7 @@ const FILTERS = [
   {id: 'direct', name: '仅直飞日'},
   {id: 'cheap', name: '低于阈值'},
   {id: 'fav', name: '已收藏'},
+  {id: 'hit', name: '低于心理价'},
 ];
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.6 9.7l5.8-.8z"/></svg>';
 
@@ -424,6 +448,9 @@ const state = {
   filter: store.get('filter', 'all'),
   sort: store.get('sort', 'date'),
   favs: store.get('favs', []),
+  target: store.get('target', null),
+  moreOpen: false,
+  lastFocus: null,
   msort: store.get('msort', {key: 'date', dir: 'asc'}),
   theme: store.get('theme', 'auto'),
   showAllAlerts: false,
@@ -438,6 +465,13 @@ function applyTheme() {
   const names = {auto: '跟随系统', light: '浅色', dark: '深色'};
   const btn = document.getElementById('theme');
   if (btn) btn.title = '外观：' + names[t] + '（点击切换）';
+  const dark = t === 'dark' || (t === 'auto' && window.matchMedia
+    && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.remove());
+  const meta = document.createElement('meta');
+  meta.name = 'theme-color';
+  meta.content = dark ? '#12161d' : '#ffffff';
+  document.head.appendChild(meta);
 }
 function cycleTheme() {
   const order = ['auto', 'light', 'dark'];
@@ -561,10 +595,17 @@ function countdownHtml() {
 function rangeBlock(day) {
   if (day.low60 == null || day.high60 == null || day.high60 <= day.low60) return '';
   const pct = Math.max(0, Math.min(100, Math.round((day.min - day.low60) / (day.high60 - day.low60) * 100)));
+  const typ = typical(day);
+  let typLine = '';
+  if (typ != null) {
+    const rel = day.min <= typ * 0.97 ? '低于典型价' : day.min >= typ * 1.03 ? '高于典型价' : '接近典型价';
+    typLine = `<div class="kvnote">典型价（近 ${day.trend.length} 次中位数）¥${typ}，当前${rel}</div>`;
+  }
   return `<div class="blk">
     <h4>近 ${lookback()} 天价格区间（裸票）</h4>
     <div class="range"><span class="fill" style="width:${pct}%"></span><i style="left:${pct}%"></i></div>
     <div class="sparkmeta"><span>低 ¥${day.low60}</span><span>当前 ¥${day.min}</span><span>高 ¥${day.high60}</span></div>
+    ${typLine}
     ${isLowest(day) ? `<div class="hint">现在就是近 ${lookback()} 天最低</div>` : ''}
   </div>`;
 }
@@ -579,6 +620,8 @@ function visibleCards(m) {
       r.day && r.day.min <= (r.route.below_price ?? below)));
   } else if (state.filter === 'fav') {
     cards = cards.filter(c => isFav(c.date));
+  } else if (state.filter === 'hit') {
+    cards = cards.filter(c => state.target != null && c.best != null && c.best <= state.target);
   }
   if (state.sort === 'price') {
     cards = cards.slice().sort((a, b) => (a.best ?? 1e9) - (b.best ?? 1e9));
@@ -649,7 +692,9 @@ function renderChrome() {
   const filters = document.getElementById('filters');
   filters.hidden = state.view !== 'compare';
   if (state.filter === 'fav' && !state.favs.length) state.filter = 'all';
-  const chips = FILTERS.filter(f => f.id !== 'fav' || state.favs.length);
+  if (state.filter === 'hit' && state.target == null) state.filter = 'all';
+  const chips = FILTERS.filter(f =>
+    (f.id !== 'fav' || state.favs.length) && (f.id !== 'hit' || state.target != null));
   document.getElementById('chips').innerHTML = chips.map(f =>
     `<button type="button" class="chip" data-filter="${f.id}" aria-pressed="${f.id === state.filter}">${esc(f.name)}${
       f.id === 'fav' ? ' ' + state.favs.length : ''}</button>`
@@ -718,13 +763,14 @@ function renderRow(row, card, m) {
   const dlHtml = dl ? `<span class="delta ${dl.dir} num">${dl.dir === 'down' ? '↓' : '↑'}¥${Math.abs(dl.diff)}</span>` : '';
   const lowTag = isLowest(d) ? `<span class="tag60">近 ${lookback()} 天最低</span>` : '';
   const susTag = d.suspect ? '<span class="tag-suspect">两平台价差大</span>' : '';
+  const hitTag = (state.target != null && row.total <= state.target) ? '<span class="tag-hit">达标</span>' : '';
   const sub = r.connect_cost ? `含税 ¥${d.min + r.surcharge} + 接驳 ¥${r.connect_cost}` : '含税';
   const staleTag = r.stale ? '<span class="meta warn">数据未更新</span>' : '';
   return `<button type="button" class="row${win ? ' win' : ''}" data-sheet="${esc(r.key)}|${esc(d.date)}">
     <div class="l">
       <div class="t"><span class="name">${esc(shortName(r))}</span>
         ${r.tag ? `<span class="meta">${esc(r.tag)}</span>` : ''}${staleTag}</div>
-      <div class="s">${plats}${dlHtml}${lowTag}${susTag}</div>
+      <div class="s">${plats}${dlHtml}${lowTag}${susTag}${hitTag}</div>
     </div>
     <div class="r"><b class="num">${yen(row.total)}</b><small>${esc(sub)}</small></div>
   </button>`;
@@ -893,6 +939,145 @@ function sparkline(trend, threshold) {
     <div class="sparkmeta"><span>${esc(trend[0].t)}</span><span>${esc(trend[trend.length - 1].t)}</span></div>`;
 }
 
+/* ===== 决策辅助：典型价 + 参考建议（启发式，不是价格预测） ===== */
+function typical(day) {
+  const t = day.trend || [];
+  if (t.length < 3) return null;
+  const ps = t.map(x => x.p).slice().sort((a, b) => a - b);
+  const mid = Math.floor(ps.length / 2);
+  return ps.length % 2 ? ps[mid] : Math.round((ps[mid - 1] + ps[mid]) / 2);
+}
+
+function advice(day) {
+  const t = day.trend || [];
+  const n = t.length;
+  const days = daysUntil(day.date);
+  const lo = day.low60, hi = day.high60;
+  const pos = (lo != null && hi != null && hi > lo) ? (day.min - lo) / (hi - lo) : null;
+  const slope = n >= 3 ? (t[n - 1].p - t[0].p) / t[0].p : null;
+  const rising = slope != null && slope >= 0.05;
+  const falling = slope != null && slope <= -0.05;
+
+  let kind = 'wait', text = '可以再等等', why = [];
+  if (days != null && days <= 14 && days >= 0) {
+    kind = 'soon';
+    text = '建议尽快决定';
+    why.push(`距出发只有 ${days} 天，临近出发票价通常上涨`);
+  } else if (pos != null && pos <= 0.25 && !rising) {
+    kind = 'buy';
+    text = '可以考虑下单';
+    why.push(`当前价处于近 ${lookback()} 天区间的低位（约 ${Math.round(pos * 100)}% 位置）`);
+    if (falling) why.push('最近几次抓取还在往下走');
+  } else if (rising) {
+    kind = 'soon';
+    text = '价格在涨，行程确定就尽早下单';
+    why.push(`最近 ${n} 次抓取累计上涨约 ${Math.round(slope * 100)}%`);
+  } else if (pos != null && pos >= 0.75) {
+    kind = 'wait';
+    text = '偏贵，可以再等等';
+    why.push(`当前价处于近 ${lookback()} 天区间的高位（约 ${Math.round(pos * 100)}% 位置）`);
+  } else {
+    why.push('当前价处于近段区间的中段，没有明显方向');
+  }
+  if (pos == null) why.push('历史数据还太少，判断依据有限');
+  const conf = n >= 10 && pos != null ? '较高' : (n >= 5 ? '中等' : '较低');
+  return {kind, text, why, conf, samples: n};
+}
+
+function adviceBlock(day) {
+  const a = advice(day);
+  return `<div class="blk"><h4>参考建议</h4>
+    <div class="advice">
+      <div class="a ${a.kind}">${esc(a.text)}</div>
+      <div class="why">${a.why.map(w => esc(w)).join('；')}</div>
+      <div class="conf">依据 ${a.samples} 次抓取快照 · 参考置信度${esc(a.conf)} · 启发式判断，不是价格预测，下单以平台实时价为准</div>
+    </div>
+  </div>`;
+}
+
+/* ===== 设置与说明面板 ===== */
+function settingsHtml() {
+  const d = state.data;
+  const target = state.target == null ? '' : state.target;
+  const win = d.window || {};
+  return `
+  <div class="blk">
+    <h4>心理价（含税总价，达到就标「达标」）</h4>
+    <div class="targetrow">
+      <input id="targetInput" type="number" inputmode="numeric" min="0" step="10"
+        placeholder="例如 1100" value="${esc(target)}" aria-label="心理价">
+      <button type="button" class="primary" id="targetSave">保存</button>
+      <button type="button" id="targetClear">清除</button>
+    </div>
+    <div class="kvnote">设好后，达标的天数会标「达标」，筛选里也会多一个「低于心理价」。只存在你自己的浏览器里。</div>
+  </div>
+  <div class="blk">
+    <h4>导出</h4>
+    <button type="button" class="btnwide" id="exportCsv">导出 CSV（窗口内全部价格）</button>
+    <div class="kvnote">含日期、航线、平台、裸票、含税、接驳、航班时刻、近 ${lookback()} 天高低，可用 Excel 打开。</div>
+  </div>
+  <div class="blk">
+    <h4>数据口径</h4>
+    <div class="kv"><span>裸票</span><b>平台当日最低票价</b></div>
+    <div class="kv"><span>机建 + 燃油</span><b>¥190（估算）</b></div>
+    <div class="kv"><span>接驳</span><b>南宁 +¥100 动车，其余有人接</b></div>
+    <div class="kv"><span>含税总价</span><b>裸票 + 机建燃油 + 接驳</b></div>
+    <div class="kvnote">监控窗口 ${esc(md(win.begin || ''))}–${esc(md(win.end || ''))}；数据来自同程与携程的最低价日历，
+      每约 30 分钟抓一次，是快照不是实时价。携程不返回航班号和时刻，备选线的携程行显示「时刻以平台为准」。</div>
+  </div>
+  <div class="blk">
+    <h4>关于</h4>
+    <div class="kvnote">${esc(BRAND)} · 个人机票比价工具。价格仅供参考，下单以平台实时价为准；
+      带 * 的航班时刻取自同程（该航线每日一班）。</div>
+  </div>`;
+}
+
+function openMore() {
+  state.moreOpen = true;
+  state.sheetKey = null;
+  state.lastFocus = document.activeElement;
+  document.getElementById('sheetTitle').textContent = '设置与说明';
+  document.getElementById('sheetSub').textContent = '心理价 · 导出 · 数据口径';
+  document.getElementById('sheetBody').innerHTML = settingsHtml();
+  showSheet();
+}
+
+function showSheet() {
+  document.getElementById('backdrop').classList.add('on');
+  document.getElementById('sheet').classList.add('on');
+  document.body.classList.add('lock');
+  document.getElementById('sheetClose').focus();
+}
+
+/* ===== 导出 CSV ===== */
+function exportCsv() {
+  const d = state.data;
+  const head = ['日期', '星期', '航线', '平台', '裸票', '含税总价', '接驳费', '航班号', '起飞', '到达', '折扣',
+    `近${lookback()}天最低`, `近${lookback()}天最高`, '当日最省', '数据时间'];
+  const rows = [head];
+  (d.routes || []).forEach(r => (r.days || []).forEach(day => {
+    day.offers.forEach(o => {
+      rows.push([day.date, day.week, r.label, o.name, o.price, o.total, r.connect_cost || 0,
+        (o.flightno || '') + (o.star || ''), o.dep || '', o.arr || '', o.discount || '',
+        day.low60 ?? '', day.high60 ?? '', o.best ? '是' : '否', d.generated_at || '']);
+    });
+  }));
+  const csv = '\ufeff' + rows.map(r => r.map(c => {
+    const s = String(c == null ? '' : c);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }).join(',')).join('\r\n');
+  const blob = new Blob([csv], {type: 'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${BRAND}_价格_${(d.generated_at || '').slice(0, 10).replace(/-/g, '')}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  toast('已导出 CSV');
+}
+
 function openSheet(key) {
   const data = state.data;
   const [routeKey, date] = key.split('|');
@@ -901,6 +1086,8 @@ function openSheet(key) {
   const day = (route.days || []).find(d => d.date === date);
   if (!day) return;
   state.sheetKey = key;
+  state.moreOpen = false;
+  state.lastFocus = document.activeElement;
   const offers = day.offers.slice().sort((a, b) => a.price - b.price);
   const cheapest = offers[0];
   const threshold = route.below_price ?? data.below_price;
@@ -943,6 +1130,7 @@ function openSheet(key) {
     <div class="total"><b class="num">${yen(day.total_min)}</b><span>含税${route.connect_cost ? ' + 接驳' : ''}总价</span></div>
     ${hints.join('')}
     ${reco}
+    ${adviceBlock(day)}
     <div class="blk"><h4>平台对比</h4>${platRows}</div>
     ${rangeBlock(day)}
     <details class="blk fold"><summary>费用拆解</summary>
@@ -964,10 +1152,16 @@ function openSheet(key) {
 }
 
 function closeSheet() {
+  const wasOpen = state.sheetKey || state.moreOpen;
   state.sheetKey = null;
+  state.moreOpen = false;
   document.getElementById('backdrop').classList.remove('on');
   document.getElementById('sheet').classList.remove('on');
   document.body.classList.remove('lock');
+  if (wasOpen && state.lastFocus && document.contains(state.lastFocus)) {
+    state.lastFocus.focus();
+  }
+  state.lastFocus = null;
 }
 
 /* ===== 事件 ===== */
@@ -1025,6 +1219,33 @@ document.getElementById('app').addEventListener('click', e => {
   }
 });
 document.getElementById('theme').addEventListener('click', cycleTheme);
+document.getElementById('more').addEventListener('click', openMore);
+document.getElementById('sheetBody').addEventListener('click', e => {
+  if (e.target.id === 'targetSave') {
+    const v = parseInt(document.getElementById('targetInput').value, 10);
+    if (!isNaN(v) && v > 0) {
+      state.target = v;
+      store.set('target', v);
+      toast('心理价已设为 ¥' + v);
+    } else {
+      toast('请输入一个正数');
+      return;
+    }
+    closeSheet();
+    render();
+    return;
+  }
+  if (e.target.id === 'targetClear') {
+    state.target = null;
+    store.set('target', null);
+    if (state.filter === 'hit') state.filter = 'all';
+    toast('已清除心理价');
+    closeSheet();
+    render();
+    return;
+  }
+  if (e.target.id === 'exportCsv') { exportCsv(); return; }
+});
 window.addEventListener('online', () => { if (state.data) render(); });
 window.addEventListener('offline', () => { if (state.data) render(); });
 document.getElementById('dealBtn').addEventListener('click', e => {
@@ -1033,7 +1254,20 @@ document.getElementById('dealBtn').addEventListener('click', e => {
 document.getElementById('sheetClose').addEventListener('click', closeSheet);
 document.getElementById('backdrop').addEventListener('click', closeSheet);
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && state.sheetKey) closeSheet();
+  if (e.key === 'Escape' && (state.sheetKey || state.moreOpen)) { closeSheet(); return; }
+  if (state.sheetKey || state.moreOpen) return;
+  if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  const rows = [...document.querySelectorAll('#app .row[data-sheet]')]
+    .filter(el => el.offsetParent !== null);
+  if (!rows.length) return;
+  e.preventDefault();
+  const i = rows.indexOf(document.activeElement);
+  const next = e.key === 'ArrowDown'
+    ? (i < 0 ? 0 : Math.min(rows.length - 1, i + 1))
+    : (i < 0 ? rows.length - 1 : Math.max(0, i - 1));
+  rows[next].focus();
+  rows[next].scrollIntoView({block: 'nearest'});
 });
 window.addEventListener('resize', () => {
   const chrome = document.getElementById('chrome');
