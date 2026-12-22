@@ -21,6 +21,16 @@ import web_fetch  # noqa: E402
 DIRECT = ["2027-01-23", "2027-01-26", "2027-01-28", "2027-01-30"]  # 玉林直飞日（二/四/六）
 TRANSIT = ["2027-01-24", "2027-01-25", "2027-01-27", "2027-01-29"]  # 非直飞日，携程只给中转组合价
 
+# 测试固定用这三条航线，不跟随生产 config.json（加/减航线不会让测试挂）
+TEST_ROUTES = [
+    {"label": "杭州→玉林", "from": "HGH", "to": "YLX", "sources": ["tongcheng", "ctrip"],
+     "single_flight": True, "surcharge": 190, "enabled": True},
+    {"label": "杭州→南宁", "from": "HGH", "to": "NNG", "sources": ["tongcheng", "ctrip"],
+     "surcharge": 190, "connect_cost": 100, "enabled": True},
+    {"label": "杭州→湛江", "from": "HGH", "to": "ZHA", "sources": ["tongcheng", "ctrip"],
+     "surcharge": 190, "enabled": True},
+]
+
 
 class PriceHelpers(unittest.TestCase):
     def test_parse_price_rejects_non_positive(self):
@@ -53,6 +63,11 @@ class WebFetchFlow(unittest.TestCase):
         self.docs = Path(tmp.name)
         self.addCleanup(setattr, web_fetch, "DOCS", web_fetch.DOCS)
         web_fetch.DOCS = self.docs
+
+        # 固定用测试航线，避免生产 config.json 增删航线影响断言
+        real_cfg = watch.load_config(web_fetch.BASE_DIR / "config.json")
+        self.addCleanup(setattr, watch, "load_config", watch.load_config)
+        watch.load_config = lambda *a, **k: {**real_cfg, "routes": TEST_ROUTES}
 
         os.environ.pop("PUSHPLUS_TOKEN", None)
         self.pushed = []
