@@ -4,12 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#12161d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-title" content="飞比">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>飞比 · 杭州出发比价</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231a56db'%3E%3Cpath d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E">
 <style>
 :root{
+  color-scheme:light;
   --bg:#f6f7f9; --surface:#ffffff; --surface-2:#fafbfc; --ink:#0f172a; --sub:#5b6676; --faint:#6f7b8a;
   --line:#e3e8ef; --line-soft:#eef1f5;
   --accent:#1a56db; --accent-ink:#ffffff; --accent-soft:#eaf0fd;
@@ -21,7 +26,8 @@
   --safe-b:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme: dark){
-  :root{
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
     --bg:#12161d; --surface:#191f28; --surface-2:#1e2530; --ink:#e2e8f0; --sub:#a3b0be; --faint:#8794a3;
     --line:#263040; --line-soft:#1f2732;
     --accent:#6ea8ff; --accent-ink:#10141a; --accent-soft:#16233a;
@@ -29,6 +35,15 @@
     --warn:#e3a008; --warn-soft:#2b2210;
     --bad:#f85149; --bad-soft:#2c1615;
   }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#12161d; --surface:#191f28; --surface-2:#1e2530; --ink:#e2e8f0; --sub:#a3b0be; --faint:#8794a3;
+  --line:#263040; --line-soft:#1f2732;
+  --accent:#6ea8ff; --accent-ink:#10141a; --accent-soft:#16233a;
+  --good:#35b779; --good-soft:#12261a;
+  --warn:#e3a008; --warn-soft:#2b2210;
+  --bad:#f85149; --bad-soft:#2c1615;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none !important}
@@ -70,6 +85,19 @@ a{color:inherit}
 .sort{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--sub);flex:0 0 auto}
 .sort select{font:inherit;font-size:12.5px;color:var(--ink);background:var(--surface);border:1px solid var(--line);
   border-radius:7px;height:28px;padding:0 6px}
+
+/* ---------- 收藏 / 矩阵表头按钮 ---------- */
+.fav{width:26px;height:26px;border-radius:6px;display:inline-grid;place-items:center;color:var(--faint);flex:0 0 auto}
+.fav:hover{background:var(--line-soft);color:var(--ink)}
+.fav svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.fav[aria-pressed="true"]{color:var(--warn)}
+.fav[aria-pressed="true"] svg{fill:currentColor}
+.ghead .right .fav{margin-left:2px}
+.matrix thead th button{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--sub);font-weight:600}
+.matrix thead th button:hover{color:var(--ink)}
+.matrix thead th button[aria-sort]::after{content:"↑";font-size:11px;color:var(--accent)}
+.matrix thead th button[aria-sort="descending"]::after{content:"↓"}
+.matrix tbody th .fav{vertical-align:-6px;margin-left:4px}
 
 main{max-width:1080px;margin:0 auto;padding:12px 14px 0}
 
@@ -272,7 +300,7 @@ footer{color:var(--faint);font-size:11.5px;line-height:1.7;margin:16px 2px 0}
 
 @media (min-width:900px){
   body{padding-bottom:24px}
-  .strip,.list,.dealbar{display:none}
+  .strip,.list,.dealbar,.sort{display:none}
   .matrix{display:block}
   .legend{display:flex}
   .best .mini{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -298,6 +326,10 @@ footer{color:var(--faint);font-size:11.5px;line-height:1.7;margin:16px 2px 0}
       <span id="brandName">飞比</span>
     </div>
     <span class="stamp" id="stamp">加载中…</span>
+    <button class="iconbtn" id="theme" type="button" aria-label="切换深浅色" title="切换深浅色">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+           stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+    </button>
     <button class="iconbtn" id="refresh" type="button" aria-label="刷新数据">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
            stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
@@ -358,7 +390,9 @@ const FILTERS = [
   {id: 'all', name: '全部日期'},
   {id: 'direct', name: '仅直飞日'},
   {id: 'cheap', name: '低于阈值'},
+  {id: 'fav', name: '已收藏'},
 ];
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.6 9.7l5.8-.8z"/></svg>';
 
 /* ===== 状态 ===== */
 const store = {
@@ -370,9 +404,34 @@ const state = {
   view: store.get('view', 'compare'),
   filter: store.get('filter', 'all'),
   sort: store.get('sort', 'date'),
+  favs: store.get('favs', []),
+  msort: store.get('msort', {key: 'date', dir: 'asc'}),
+  theme: store.get('theme', 'auto'),
   showAllAlerts: false,
   sheetKey: null,
 };
+
+/* ===== 主题 ===== */
+function applyTheme() {
+  const t = state.theme;
+  if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+  else document.documentElement.removeAttribute('data-theme');
+  const names = {auto: '跟随系统', light: '浅色', dark: '深色'};
+  const btn = document.getElementById('theme');
+  if (btn) btn.title = '外观：' + names[t] + '（点击切换）';
+}
+function cycleTheme() {
+  const order = ['auto', 'light', 'dark'];
+  state.theme = order[(order.indexOf(state.theme) + 1) % order.length];
+  store.set('theme', state.theme);
+  applyTheme();
+}
+function isFav(date) { return state.favs.indexOf(date) !== -1; }
+function toggleFav(date) {
+  const i = state.favs.indexOf(date);
+  if (i === -1) state.favs.push(date); else state.favs.splice(i, 1);
+  store.set('favs', state.favs);
+}
 
 /* ===== 工具 ===== */
 function esc(s) {
@@ -436,11 +495,31 @@ function visibleCards(m) {
   } else if (state.filter === 'cheap') {
     cards = cards.filter(c => c.rows.some(r =>
       r.day && r.day.min <= (r.route.below_price ?? below)));
+  } else if (state.filter === 'fav') {
+    cards = cards.filter(c => isFav(c.date));
   }
   if (state.sort === 'price') {
     cards = cards.slice().sort((a, b) => (a.best ?? 1e9) - (b.best ?? 1e9));
   }
   return cards;
+}
+
+/* 桌面矩阵自己的排序：按日期，或按某条线的价格 */
+function matrixCards(cards) {
+  const s = state.msort || {key: 'date', dir: 'asc'};
+  const sign = s.dir === 'desc' ? -1 : 1;
+  const val = c => {
+    if (s.key === 'date') return c.date;
+    const row = c.rows.find(r => r.route.key === s.key);
+    return row && row.day ? row.total : null;
+  };
+  return cards.slice().sort((a, b) => {
+    const x = val(a), y = val(b);
+    if (x == null && y == null) return 0;
+    if (x == null) return 1;
+    if (y == null) return -1;
+    return x < y ? -1 * sign : x > y ? 1 * sign : 0;
+  });
 }
 
 /* 数据新鲜度与抓取健康度 */
@@ -455,6 +534,9 @@ function fmtAge(h) {
 }
 function renderBanners(data) {
   const parts = [];
+  if (navigator.onLine === false) {
+    parts.push('<div class="banner warn">当前离线，显示的是最近一次缓存的数据</div>');
+  }
   const age = ageHours(data.generated_at);
   if (age != null && age > 3) {
     parts.push(`<div class="banner warn">数据已 ${esc(fmtAge(age))} 没更新（上次 ${esc((data.generated_at || '').slice(11, 16))}），抓取任务可能没跑</div>`);
@@ -484,8 +566,11 @@ function renderChrome() {
 
   const filters = document.getElementById('filters');
   filters.hidden = state.view !== 'compare';
-  document.getElementById('chips').innerHTML = FILTERS.map(f =>
-    `<button type="button" class="chip" data-filter="${f.id}" aria-pressed="${f.id === state.filter}">${esc(f.name)}</button>`
+  if (state.filter === 'fav' && !state.favs.length) state.filter = 'all';
+  const chips = FILTERS.filter(f => f.id !== 'fav' || state.favs.length);
+  document.getElementById('chips').innerHTML = chips.map(f =>
+    `<button type="button" class="chip" data-filter="${f.id}" aria-pressed="${f.id === state.filter}">${esc(f.name)}${
+      f.id === 'fav' ? ' ' + state.favs.length : ''}</button>`
   ).join('');
   document.getElementById('sort').value = state.sort;
 
@@ -560,12 +645,17 @@ function renderRow(row, card, m) {
   </button>`;
 }
 
+function favBtn(date) {
+  return `<button type="button" class="fav" data-fav="${esc(date)}" aria-pressed="${isFav(date)}"
+    aria-label="${isFav(date) ? '取消收藏' : '收藏这一天'}">${STAR}</button>`;
+}
+
 function renderList(m, cards) {
   if (!cards.length) return '<div class="empty">没有符合筛选条件的日期</div>';
   const groups = cards.map(c => `<section class="group" id="d-${esc(c.date)}">
     <div class="ghead">
       <b class="num">${esc(md(c.date))}</b><span class="tag">${esc(c.week)}</span>
-      <span class="right">${c.best != null ? `最省 <em class="num">¥${c.best}</em>` : '无航班'}</span>
+      <span class="right">${c.best != null ? `最省 <em class="num">¥${c.best}</em>` : '无航班'}${favBtn(c.date)}</span>
     </div>
     ${c.rows.map(r => renderRow(r, c, m)).join('')}
   </section>`).join('');
@@ -574,8 +664,12 @@ function renderList(m, cards) {
 
 function renderMatrix(m, cards) {
   if (!cards.length) return '<div class="empty">没有符合筛选条件的日期</div>';
-  const head = m.routes.map(r => `<th>${esc(shortName(r))}</th>`).join('');
-  const rows = cards.map(c => {
+  const s = state.msort || {key: 'date', dir: 'asc'};
+  const sortAttr = k => (s.key === k ? ` aria-sort="${s.dir === 'desc' ? 'descending' : 'ascending'}"` : '');
+  const head = m.routes.map(r =>
+    `<th><button type="button" data-msort="${esc(r.key)}"${sortAttr(r.key)}>${esc(shortName(r))}</button></th>`
+  ).join('');
+  const rows = matrixCards(cards).map(c => {
     const tds = c.rows.map(row => {
       if (!row.day) return '<td class="na" title="当天没有航班">—</td>';
       const d = row.day;
@@ -587,17 +681,17 @@ function renderMatrix(m, cards) {
           <small>${esc(d.min_sources.join('/'))} ${yen(d.min)}</small>
         </button></td>`;
     }).join('');
-    return `<tr><th class="num">${esc(md(c.date))}<small>${esc(c.week)}</small></th>${tds}</tr>`;
+    return `<tr><th><span class="num">${esc(md(c.date))}</span><small>${esc(c.week)}</small>${favBtn(c.date)}</th>${tds}</tr>`;
   }).join('');
   return `<div class="matrix"><table>
-    <thead><tr><th>日期</th>${head}</tr></thead>
+    <thead><tr><th><button type="button" data-msort="date"${sortAttr('date')}>日期</button></th>${head}</tr></thead>
     <tbody>${rows}</tbody>
   </table></div>
   <div class="legend" aria-label="配色说明">
     <span><i class="lw"></i>当天最省</span>
     <span><i class="l1"></i>相对便宜</span>
     <span><i class="l3"></i>相对偏贵</span>
-    <span>按窗口内全部价格比较</span>
+    <span>按窗口内全部价格比较 · 点表头可排序</span>
   </div>`;
 }
 
@@ -626,7 +720,7 @@ function renderRoute(m, key) {
     }).join('');
     return `<section class="group">
       <div class="ghead"><b class="num">${esc(md(d.date))}</b><span class="tag">${esc(d.week)}</span>
-        <span class="right">最低 <em class="num">¥${d.min}</em></span></div>
+        <span class="right">最低 <em class="num">¥${d.min}</em>${favBtn(d.date)}</span></div>
       ${rows}
     </section>`;
   }).join('');
@@ -810,6 +904,17 @@ document.getElementById('sort').addEventListener('change', e => {
   render();
 });
 document.getElementById('app').addEventListener('click', e => {
+  const fav = e.target.closest('[data-fav]');
+  if (fav) { toggleFav(fav.dataset.fav); render(); return; }
+  const ms = e.target.closest('[data-msort]');
+  if (ms) {
+    const key = ms.dataset.msort;
+    const cur = state.msort || {key: 'date', dir: 'asc'};
+    state.msort = {key, dir: cur.key === key && cur.dir === 'asc' ? 'desc' : 'asc'};
+    store.set('msort', state.msort);
+    render();
+    return;
+  }
   const row = e.target.closest('[data-sheet]');
   if (row) { openSheet(row.dataset.sheet); return; }
   const jump = e.target.closest('a[data-date]');
@@ -824,6 +929,9 @@ document.getElementById('app').addEventListener('click', e => {
     render();
   }
 });
+document.getElementById('theme').addEventListener('click', cycleTheme);
+window.addEventListener('online', () => { if (state.data) render(); });
+window.addEventListener('offline', () => { if (state.data) render(); });
 document.getElementById('dealBtn').addEventListener('click', e => {
   if (e.currentTarget.dataset.sheet) openSheet(e.currentTarget.dataset.sheet);
 });
@@ -858,6 +966,16 @@ document.getElementById('refresh').addEventListener('click', () => {
   document.getElementById('app').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>';
   load();
 });
+
+applyTheme();
+
+/* 离线可看：注册 Service Worker（只在 http/https 下，file:// 不注册） */
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
 load();
 </script>
 </body>
