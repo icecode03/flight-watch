@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-22T08:50:16",
+ "generated_at": "2026-12-22T09:47:56",
  "window": {
   "begin": "2027-01-23",
   "end": "2027-01-31"
@@ -22,8 +22,8 @@
       {
        "source": "tongcheng",
        "name": "同程",
-       "price": 930,
-       "total": 1120,
+       "price": 929,
+       "total": 1119,
        "flightno": "BK3077",
        "dep": "10:50",
        "arr": "13:50",
@@ -42,59 +42,20 @@
        "arr": "13:50",
        "discount": "5.4折",
        "star": "*",
-       "diff": 170,
+       "diff": 171,
        "best": false
       }
      ],
-     "min": 930,
-     "total_min": 1120,
+     "min": 929,
+     "total_min": 1119,
      "min_sources": [
       "同程"
      ],
-     "summary": "窗口最低 ¥930（01-23 周六 · 同程），总价约 ¥1120"
+     "summary": "窗口最低 ¥929（01-23 周六 · 同程），总价约 ¥1119"
     },
     {
      "date": "2027-01-26",
      "week": "周二",
-     "offers": [
-      {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 1100,
-       "total": 1290,
-       "flightno": "BK3077",
-       "dep": "10:50",
-       "arr": "13:50",
-       "discount": "6.3折",
-       "star": "",
-       "diff": 0,
-       "best": true
-      },
-      {
-       "source": "ctrip",
-       "name": "携程",
-       "price": 1100,
-       "total": 1290,
-       "flightno": "BK3077",
-       "dep": "10:50",
-       "arr": "13:50",
-       "discount": "6.3折",
-       "star": "*",
-       "diff": 0,
-       "best": true
-      }
-     ],
-     "min": 1100,
-     "total_min": 1290,
-     "min_sources": [
-      "同程",
-      "携程"
-     ],
-     "summary": "窗口最低 ¥1100（01-26 周二 · 同程/携程），总价约 ¥1290"
-    },
-    {
-     "date": "2027-01-28",
-     "week": "周四",
      "offers": [
       {
        "source": "tongcheng",
@@ -128,7 +89,46 @@
      "min_sources": [
       "同程"
      ],
-     "summary": "窗口最低 ¥1099（01-28 周四 · 同程），总价约 ¥1289"
+     "summary": "窗口最低 ¥1099（01-26 周二 · 同程），总价约 ¥1289"
+    },
+    {
+     "date": "2027-01-28",
+     "week": "周四",
+     "offers": [
+      {
+       "source": "tongcheng",
+       "name": "同程",
+       "price": 1099,
+       "total": 1289,
+       "flightno": "BK3077",
+       "dep": "10:50",
+       "arr": "13:50",
+       "discount": "6.3折",
+       "star": "",
+       "diff": 0,
+       "best": true
+      },
+      {
+       "source": "ctrip",
+       "name": "携程",
+       "price": 1099,
+       "total": 1289,
+       "flightno": "BK3077",
+       "dep": "10:50",
+       "arr": "13:50",
+       "discount": "6.3折",
+       "star": "*",
+       "diff": 0,
+       "best": true
+      }
+     ],
+     "min": 1099,
+     "total_min": 1289,
+     "min_sources": [
+      "同程",
+      "携程"
+     ],
+     "summary": "窗口最低 ¥1099（01-28 周四 · 同程/携程），总价约 ¥1289"
     },
     {
      "date": "2027-01-30",
@@ -493,12 +493,12 @@
       {
        "source": "tongcheng",
        "name": "同程",
-       "price": 1458,
-       "total": 1748,
-       "flightno": "3U6229",
-       "dep": "16:05",
-       "arr": "19:00",
-       "discount": "8.8折",
+       "price": 1460,
+       "total": 1750,
+       "flightno": "JD5313",
+       "dep": "11:00",
+       "arr": "14:00",
+       "discount": "8.1折",
        "star": "",
        "diff": 0,
        "best": true
@@ -513,21 +513,31 @@
        "arr": "",
        "discount": "",
        "star": "",
-       "diff": 2,
-       "best": false
+       "diff": 0,
+       "best": true
       }
      ],
-     "min": 1458,
-     "total_min": 1748,
+     "min": 1460,
+     "total_min": 1750,
      "min_sources": [
-      "同程"
+      "同程",
+      "携程"
      ],
-     "summary": "窗口最低 ¥1458（01-31 周日 · 同程），总价约 ¥1748"
+     "summary": "窗口最低 ¥1460（01-31 周日 · 同程/携程），总价约 ¥1750"
     }
    ]
   }
  ],
  "alerts": [
+  {
+   "ts": "2026-12-22T09:47:56",
+   "route": "HGH-YLX",
+   "source": "ctrip",
+   "date": "2027-01-28",
+   "kind": "low",
+   "price": 1099,
+   "desc": "近段历史新低"
+  },
   {
    "ts": "2026-12-22T08:50:16",
    "route": "HGH-NNG",
@@ -544,42 +554,6 @@
    "date": "2027-01-23",
    "kind": "target",
    "price": 930,
-   "desc": "低于目标价 ¥1000"
-  },
-  {
-   "ts": "2026-12-22T02:13:55",
-   "route": "HGH-YLX",
-   "source": "ctrip",
-   "date": "2027-01-24",
-   "kind": "low",
-   "price": 1430,
-   "desc": "近段历史新低"
-  },
-  {
-   "ts": "2026-12-21T15:20:28",
-   "route": "HGH-NNG",
-   "source": "ctrip",
-   "date": "2027-01-24",
-   "kind": "low",
-   "price": 0,
-   "desc": "近段历史新低"
-  },
-  {
-   "ts": "2026-12-21T15:20:28",
-   "route": "HGH-NNG",
-   "source": "ctrip",
-   "date": "2027-01-24",
-   "kind": "drop",
-   "price": 0,
-   "desc": "较上次下降 ¥960（原 ¥960）"
-  },
-  {
-   "ts": "2026-12-21T15:20:28",
-   "route": "HGH-NNG",
-   "source": "ctrip",
-   "date": "2027-01-24",
-   "kind": "target",
-   "price": 0,
    "desc": "低于目标价 ¥1000"
   },
   {
@@ -646,78 +620,6 @@
    "desc": "低于目标价 ¥1000"
   },
   {
-   "ts": "2026-12-21T03:36:17",
-   "route": "HGH-YLX",
-   "source": "ctrip",
-   "date": "2027-01-29",
-   "kind": "low",
-   "price": 1730,
-   "desc": "近段历史新低"
-  },
-  {
-   "ts": "2026-12-21T03:36:17",
-   "route": "HGH-YLX",
-   "source": "ctrip",
-   "date": "2027-01-27",
-   "kind": "low",
-   "price": 1410,
-   "desc": "近段历史新低"
-  },
-  {
-   "ts": "2026-12-21T03:36:17",
-   "route": "HGH-YLX",
-   "source": "ctrip",
-   "date": "2027-01-25",
-   "kind": "low",
-   "price": 1410,
-   "desc": "近段历史新低"
-  },
-  {
-   "ts": "2026-12-19T00:20:16",
-   "route": "HGH-YLX",
-   "source": "ctrip",
-   "date": "2027-01-24",
-   "kind": "low",
-   "price": 1510,
-   "desc": "近段历史新低"
-  },
-  {
-   "ts": "2026-12-18T00:20:14",
-   "route": "HGH-YLX",
-   "source": "ctrip",
-   "date": "2027-01-27",
-   "kind": "low",
-   "price": 1970,
-   "desc": "近段历史新低"
-  },
-  {
-   "ts": "2026-12-17T11:50:12",
-   "route": "HGH-NNG",
-   "source": "ctrip",
-   "date": "2027-01-25",
-   "kind": "low",
-   "price": 0,
-   "desc": "近段历史新低"
-  },
-  {
-   "ts": "2026-12-17T11:50:12",
-   "route": "HGH-NNG",
-   "source": "ctrip",
-   "date": "2027-01-25",
-   "kind": "drop",
-   "price": 0,
-   "desc": "较上次下降 ¥1020（原 ¥1020）"
-  },
-  {
-   "ts": "2026-12-17T11:50:12",
-   "route": "HGH-NNG",
-   "source": "ctrip",
-   "date": "2027-01-25",
-   "kind": "target",
-   "price": 0,
-   "desc": "低于目标价 ¥1000"
-  },
-  {
    "ts": "2026-12-17T08:51:36",
    "route": "HGH-NNG",
    "source": "tongcheng",
@@ -733,51 +635,6 @@
    "date": "2027-01-23",
    "kind": "target",
    "price": 860,
-   "desc": "低于目标价 ¥1000"
-  },
-  {
-   "ts": "2026-12-17T02:49:58",
-   "route": "HGH-YLX",
-   "source": "ctrip",
-   "date": "2027-01-29",
-   "kind": "low",
-   "price": 1970,
-   "desc": "近段历史新低"
-  },
-  {
-   "ts": "2026-12-16T00:20:12",
-   "route": "HGH-YLX",
-   "source": "ctrip",
-   "date": "2027-01-25",
-   "kind": "low",
-   "price": 1970,
-   "desc": "近段历史新低"
-  },
-  {
-   "ts": "2026-12-15T14:20:11",
-   "route": "HGH-NNG",
-   "source": "ctrip",
-   "date": "2027-01-28",
-   "kind": "low",
-   "price": 0,
-   "desc": "近段历史新低"
-  },
-  {
-   "ts": "2026-12-15T14:20:11",
-   "route": "HGH-NNG",
-   "source": "ctrip",
-   "date": "2027-01-28",
-   "kind": "drop",
-   "price": 0,
-   "desc": "较上次下降 ¥1270（原 ¥1270）"
-  },
-  {
-   "ts": "2026-12-15T14:20:11",
-   "route": "HGH-NNG",
-   "source": "ctrip",
-   "date": "2027-01-28",
-   "kind": "target",
-   "price": 0,
    "desc": "低于目标价 ¥1000"
   },
   {
@@ -796,6 +653,150 @@
    "date": "2027-01-28",
    "kind": "low",
    "price": 1099,
+   "desc": "近段历史新低"
+  },
+  {
+   "ts": "2026-12-15T11:20:10",
+   "route": "HGH-YLX",
+   "source": "tongcheng",
+   "date": "2027-01-26",
+   "kind": "drop",
+   "price": 1099,
+   "desc": "较上次下降 ¥180（原 ¥1279）"
+  },
+  {
+   "ts": "2026-12-14T13:19:30",
+   "route": "HGH-NNG",
+   "source": "ctrip",
+   "date": "2027-01-28",
+   "kind": "low",
+   "price": 500,
+   "desc": "近段历史新低"
+  },
+  {
+   "ts": "2026-12-14T13:19:30",
+   "route": "HGH-NNG",
+   "source": "ctrip",
+   "date": "2027-01-28",
+   "kind": "drop",
+   "price": 500,
+   "desc": "较上次下降 ¥770（原 ¥1270）"
+  },
+  {
+   "ts": "2026-12-14T13:19:30",
+   "route": "HGH-NNG",
+   "source": "ctrip",
+   "date": "2027-01-28",
+   "kind": "target",
+   "price": 500,
+   "desc": "低于目标价 ¥1000"
+  },
+  {
+   "ts": "2026-12-14T13:19:30",
+   "route": "HGH-NNG",
+   "source": "ctrip",
+   "date": "2027-01-25",
+   "kind": "low",
+   "price": 500,
+   "desc": "近段历史新低"
+  },
+  {
+   "ts": "2026-12-14T13:19:30",
+   "route": "HGH-NNG",
+   "source": "ctrip",
+   "date": "2027-01-25",
+   "kind": "drop",
+   "price": 500,
+   "desc": "较上次下降 ¥480（原 ¥980）"
+  },
+  {
+   "ts": "2026-12-14T13:19:30",
+   "route": "HGH-NNG",
+   "source": "ctrip",
+   "date": "2027-01-25",
+   "kind": "target",
+   "price": 500,
+   "desc": "低于目标价 ¥1000"
+  },
+  {
+   "ts": "2026-12-14T13:19:30",
+   "route": "HGH-YLX",
+   "source": "ctrip",
+   "date": "2027-01-28",
+   "kind": "drop",
+   "price": 1100,
+   "desc": "较上次下降 ¥180（原 ¥1280）"
+  },
+  {
+   "ts": "2026-12-14T13:19:30",
+   "route": "HGH-YLX",
+   "source": "tongcheng",
+   "date": "2027-01-28",
+   "kind": "drop",
+   "price": 1100,
+   "desc": "较上次下降 ¥180（原 ¥1280）"
+  },
+  {
+   "ts": "2026-12-13T09:20:22",
+   "route": "HGH-NNG",
+   "source": "tongcheng",
+   "date": "2027-01-24",
+   "kind": "low",
+   "price": 868,
+   "desc": "近段历史新低"
+  },
+  {
+   "ts": "2026-12-13T09:20:22",
+   "route": "HGH-NNG",
+   "source": "tongcheng",
+   "date": "2027-01-24",
+   "kind": "target",
+   "price": 868,
+   "desc": "低于目标价 ¥1000"
+  },
+  {
+   "ts": "2026-12-12T17:21:59",
+   "route": "HGH-NNG",
+   "source": "tongcheng",
+   "date": "2027-01-23",
+   "kind": "low",
+   "price": 868,
+   "desc": "近段历史新低"
+  },
+  {
+   "ts": "2026-12-12T17:21:59",
+   "route": "HGH-NNG",
+   "source": "tongcheng",
+   "date": "2027-01-23",
+   "kind": "target",
+   "price": 868,
+   "desc": "低于目标价 ¥1000"
+  },
+  {
+   "ts": "2026-12-10T17:20:11",
+   "route": "HGH-NNG",
+   "source": "tongcheng",
+   "date": "2027-01-24",
+   "kind": "low",
+   "price": 941,
+   "desc": "近段历史新低"
+  },
+  {
+   "ts": "2026-12-10T17:20:11",
+   "route": "HGH-NNG",
+   "source": "tongcheng",
+   "date": "2027-01-24",
+   "kind": "target",
+   "price": 941,
+   "desc": "低于目标价 ¥1000"
+  },
+  {
+   "ts": "2026-12-08T19:20:12",
+   "route": "HGH-NNG",
+   "source": "tongcheng",
+   "date": "2027-01-24",
+   "kind": "low",
+   "price": 974,
    "desc": "近段历史新低"
   }
  ]
