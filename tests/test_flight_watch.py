@@ -59,7 +59,7 @@ class WebFetchFlow(unittest.TestCase):
         self.addCleanup(setattr, watch, "push_pushplus", watch.push_pushplus)
         watch.push_pushplus = lambda token, title, text: self.pushed.append(text) or "mock"
 
-        self.mode = {"tongcheng": True, "ctrip": True, "price": 1000,
+        self.mode = {"tongcheng": True, "ctrip": True, "price": 1000, "ctrip_factor": 1.0,
                      "drop_dates": set(), "zero_dates": set()}
         # 每次运行用不同的时间戳，否则同一秒内的两次运行会被当成同一次快照
         self.clock = [datetime(2026, 12, 22, 10, 0, 0)]
@@ -87,12 +87,13 @@ class WebFetchFlow(unittest.TestCase):
     def _ctrip(self, route, cfg):
         if not self.mode["ctrip"]:
             raise RuntimeError("模拟携程失败")
+        f = self.mode["ctrip_factor"]
         if route["to"] == "YLX":
-            rows = [{"flydate": d, "price": self._price(d)}
+            rows = [{"flydate": d, "price": int(self._price(d) * f)}
                     for d in DIRECT if d not in self.mode["drop_dates"]]
             rows += [{"flydate": d, "price": 1970} for d in TRANSIT]
             return rows
-        return [{"flydate": f"2027-01-{d:02d}", "price": self._price(f"2027-01-{d:02d}")}
+        return [{"flydate": f"2027-01-{d:02d}", "price": int(self._price(f"2027-01-{d:02d}") * f)}
                 for d in range(23, 32)]
 
     # ---- 工具 ----
@@ -191,6 +192,39 @@ class WebFetchFlow(unittest.TestCase):
         self.mode["price"] = 900
         self.run_once()
         self.assertEqual(self.pushed, [], "没配 PUSHPLUS_TOKEN 时不应该推送")
+
+    def test_suspect_flag_on_large_gap(self):
+        self.mode["ctrip_factor"] = 0.5  # 携程比同程便宜一半
+        data, _ = self.run_once()
+        ylx = self.route(data, "HGH-YLX")
+        self.assertTrue(all(d["suspect"] for d in ylx["days"]))
+
+    def test_no_suspect_flag_when_prices_close(self):
+        data, _ = self.run_once()
+        ylx = self.route(data, "HGH-YLX")
+        self.assertFalse(any(d["suspect"] for d in ylx["days"]))
+
+    def test_daily_digest_pushes_once_per_day(self):
+        os.environ["PUSHPLUS_TOKEN"] = "dummy"
+        self.addCleanup(os.environ.pop, "PUSHPLUS_TOKEN", None)
+        self.mode["price"] = 1200  # 高于阈值，避免触发"低于目标价"提醒
+        original = watch.load_config
+
+        def with_daily(path):
+            cfg = original(path)
+            cfg["push_daily"] = True
+            return cfg
+
+        self.addCleanup(setattr, watch, "load_config", original)
+        watch.load_config = with_daily
+
+        data, _ = self.run_once()
+        self.assertEqual(len(self.pushed), 1, "第一次运行应该推一条摘要")
+        self.assertIn("每日摘要", self.pushed[0])
+        self.assertEqual(data["push_state"]["last_daily"], "2026-12-22")
+
+        self.run_once()
+        self.assertEqual(len(self.pushed), 1, "同一天不应该重复推摘要")
 
 
 if __name__ == "__main__":

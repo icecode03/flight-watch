@@ -69,6 +69,17 @@ def main():
                           and (a["route"], a["date"]) not in direct_pairs)]
     alert_keys = {(a["route"], a["source"], a["date"], a["kind"], a["price"]) for a in alerts_log}
 
+    prev_routes = {}
+    prev_push = {}
+    data_path = DOCS / "data.json"
+    if data_path.exists():
+        try:
+            prev_data = json.loads(data_path.read_text(encoding="utf-8"))
+            prev_routes = {r["key"]: r for r in prev_data.get("routes", [])}
+            prev_push = prev_data.get("push_state", {}) or {}
+        except (json.JSONDecodeError, OSError):
+            prev_routes = {}
+
     out = {
         "generated_at": ts,
         "window": cfg["monitor_window"],
@@ -77,17 +88,11 @@ def main():
         "routes": [],
         "alerts": [],
         "health": {"ok": True, "failed": []},
+        "push_state": dict(prev_push),
     }
     new_history = []
     new_alerts = []
     failures = []
-    prev_routes = {}
-    data_path = DOCS / "data.json"
-    if data_path.exists():
-        try:
-            prev_routes = {r["key"]: r for r in json.loads(data_path.read_text(encoding="utf-8")).get("routes", [])}
-        except (json.JSONDecodeError, OSError):
-            prev_routes = {}
     rise_pct = cfg["rules"].get("rise_pct")
 
     for route in cfg["routes"]:
@@ -233,14 +238,18 @@ def main():
             if not offers:
                 continue
             minp = min(o["price"] for o in offers)
+            maxp = max(o["price"] for o in offers)
             for o in offers:
                 o["diff"] = o["price"] - minp
                 o["best"] = o["diff"] == 0
             winners = [o["name"] for o in offers if o["best"]]
+            # 两个平台价差超过 35%：可能是不同航班或中转组合，页面提示核对
+            suspect = len(offers) > 1 and minp <= maxp * 0.65
             days.append({
                 "date": d, "week": m["week"], "offers": offers,
                 "min": minp, "total_min": watch.est_total(route, minp),
                 "min_sources": winners,
+                "suspect": suspect,
                 "summary": f"窗口最低 ¥{minp}（{d[5:]} {m['week']} · {'/'.join(winners)}），"
                            f"总价约 ¥{watch.est_total(route, minp)}",
             })
@@ -303,20 +312,39 @@ def main():
 
     # ---- 推送 ----
     token = os.environ.get("PUSHPLUS_TOKEN", "").strip()
-    if (new_alerts or failures) and token:
+    if token:
+        today = now_cn().date().isoformat()
         route_names = {r["key"]: r["label"] for r in out["routes"]}
-        lines = [f"机票提醒 {now_cn().strftime('%m-%d %H:%M')}"]
-        for a in new_alerts[:6]:
-            price_txt = f"¥{a['price']}，" if a["kind"] != "gone" else ""
-            lines.append(f"[{watch.source_name(a['source'])}] "
-                         f"{route_names.get(a['route'], a['route'])} {a['date']} {price_txt}{a['desc']}")
-        for f in failures[:3]:
-            lines.append(f"抓取失败：{route_names.get(f['route'], f['route'])} / "
-                         f"{watch.source_name(f['source'])}（{f['error'][:40]}）")
-        try:
-            print("PushPlus:", watch.push_pushplus(token, "机票提醒", "\n".join(lines)))
-        except Exception as e:  # noqa: BLE001
-            print("PushPlus 推送失败:", e)
+        title = text = None
+        if new_alerts or failures:
+            lines = [f"机票提醒 {now_cn().strftime('%m-%d %H:%M')}"]
+            for a in new_alerts[:6]:
+                price_txt = f"¥{a['price']}，" if a["kind"] != "gone" else ""
+                lines.append(f"[{watch.source_name(a['source'])}] "
+                             f"{route_names.get(a['route'], a['route'])} {a['date']} {price_txt}{a['desc']}")
+            for f in failures[:3]:
+                lines.append(f"抓取失败：{route_names.get(f['route'], f['route'])} / "
+                             f"{watch.source_name(f['source'])}（{f['error'][:40]}）")
+            title, text = "机票提醒", "\n".join(lines)
+        elif cfg.get("push_daily") and prev_push.get("last_daily") != today:
+            win = cfg["monitor_window"]
+            lines = [f"飞比每日摘要 {now_cn().strftime('%m-%d %H:%M')}",
+                     f"窗口 {win['begin'][5:]}–{win['end'][5:]}，阈值 ¥{cfg['rules']['below_price']}"]
+            for r in out["routes"]:
+                if r.get("stale") or not r.get("days"):
+                    continue
+                best = min(r["days"], key=lambda x: x["total_min"])
+                lines.append(f"{r['label']}：最低 ¥{best['total_min']}"
+                             f"（{best['date'][5:]} {best['week']}，裸票 ¥{best['min']}）")
+            lines.append("详情 https://icecode03.github.io/flight-watch/")
+            title, text = "飞比每日摘要", "\n".join(lines)
+        if text:
+            try:
+                print("PushPlus:", watch.push_pushplus(token, title, text))
+                out["push_state"]["last_daily"] = today
+                save_json(DOCS / "data.json", out)
+            except Exception as e:  # noqa: BLE001
+                print("PushPlus 推送失败:", e)
 
 
 if __name__ == "__main__":

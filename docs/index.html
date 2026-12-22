@@ -162,6 +162,16 @@ main{max-width:1080px;margin:0 auto;padding:12px 14px 0}
 .delta{font-size:11px;font-weight:600;white-space:nowrap}
 .delta.down{color:var(--good)}
 .delta.up{color:var(--warn)}
+.countdown{font-size:12px;color:var(--sub);margin-top:6px}
+.countdown.soon{color:var(--warn);font-weight:600}
+.copy{width:26px;height:26px;border-radius:6px;display:inline-grid;place-items:center;color:var(--faint);flex:0 0 auto}
+.copy:hover{background:var(--line-soft);color:var(--ink)}
+.copy svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.tag-suspect{font-size:11px;color:var(--warn);background:var(--warn-soft);border-radius:5px;padding:0 5px;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translate(-50%,12px);z-index:60;
+  background:var(--ink);color:var(--bg);font-size:13px;padding:8px 14px;border-radius:8px;opacity:0;
+  pointer-events:none;transition:opacity .18s ease,transform .18s ease}
+.toast.on{opacity:1;transform:translate(-50%,0)}
 .tag60{font-size:11px;font-weight:600;color:var(--good);background:var(--good-soft);border-radius:5px;
   padding:0 5px;white-space:nowrap}
 .range{position:relative;height:6px;border-radius:99px;background:var(--line);margin:10px 0 6px}
@@ -314,7 +324,8 @@ footer{color:var(--faint);font-size:11.5px;line-height:1.7;margin:16px 2px 0}
   .sheet{left:auto;right:0;top:0;bottom:0;width:420px;max-height:none;border-radius:0;
     border-left:1px solid var(--line);transform:translateX(102%)}
   .sheet.on{transform:none}
-  .sheet .grab{display:none}
+.sheet .grab{display:none}
+  .toast{bottom:24px}
   .sheet header{padding-top:16px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -367,6 +378,7 @@ footer{color:var(--faint);font-size:11.5px;line-height:1.7;margin:16px 2px 0}
   <button type="button" id="dealBtn">查看</button>
 </div>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="backdrop" id="backdrop"></div>
 <aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
   <div class="grab"></div>
@@ -496,6 +508,56 @@ function delta(trend) {
 
 function lookback() { return (state.data && state.data.lookback_days) || 60; }
 function isLowest(day) { return day.low60 != null && day.min <= day.low60; }
+
+const COPY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>';
+function copyBtn(date) {
+  return `<button type="button" class="copy" data-copy="${esc(date)}" aria-label="复制这一天的价格">${COPY_ICON}</button>`;
+}
+function dayText(c) {
+  const lines = [`${BRAND} ${md(c.date)} ${c.week}`];
+  c.rows.forEach(r => {
+    if (!r.day) { lines.push(`${shortName(r.route)}：当天没有航班`); return; }
+    const d = r.day;
+    lines.push(`${shortName(r.route)}：含税 ¥${d.total_min}（裸票 ¥${d.min}，${d.min_sources.join('/')}）`);
+  });
+  return lines.join('\n');
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+}
+function toast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => el.classList.remove('on'), 1600);
+}
+function daysUntil(iso) {
+  const t = Date.parse((iso || '') + 'T00:00:00+08:00');
+  return isNaN(t) ? null : Math.round((t - Date.now()) / 864e5);
+}
+function countdownHtml() {
+  const begin = state.data && state.data.window ? state.data.window.begin : '';
+  const d = daysUntil(begin);
+  if (d == null) return '';
+  if (d > 0) {
+    return `<div class="countdown${d <= 7 ? ' soon' : ''}">距监控窗口开始（${esc(md(begin))}）还有 ${d} 天</div>`;
+  }
+  if (d === 0) return '<div class="countdown soon">监控窗口今天开始</div>';
+  return `<div class="countdown">监控窗口已开始（${esc(md(begin))} 起）</div>`;
+}
 function rangeBlock(day) {
   if (day.low60 == null || day.high60 == null || day.high60 <= day.low60) return '';
   const pct = Math.max(0, Math.min(100, Math.round((day.min - day.low60) / (day.high60 - day.low60) * 100)));
@@ -619,6 +681,7 @@ function renderBest(m) {
       <b class="num">${yen(top.day.total_min)}</b>
       <span>${esc(md(top.day.date))} ${esc(top.day.week)} · ${esc(shortName(top.route))} · 裸票 ¥${top.day.min}（${esc(top.day.min_sources.join('/'))}）</span>
     </div>
+    ${countdownHtml()}
     <div class="mini">${per}</div>
   </section>`;
 }
@@ -654,13 +717,14 @@ function renderRow(row, card, m) {
   const dl = delta(d.trend);
   const dlHtml = dl ? `<span class="delta ${dl.dir} num">${dl.dir === 'down' ? '↓' : '↑'}¥${Math.abs(dl.diff)}</span>` : '';
   const lowTag = isLowest(d) ? `<span class="tag60">近 ${lookback()} 天最低</span>` : '';
+  const susTag = d.suspect ? '<span class="tag-suspect">两平台价差大</span>' : '';
   const sub = r.connect_cost ? `含税 ¥${d.min + r.surcharge} + 接驳 ¥${r.connect_cost}` : '含税';
   const staleTag = r.stale ? '<span class="meta warn">数据未更新</span>' : '';
   return `<button type="button" class="row${win ? ' win' : ''}" data-sheet="${esc(r.key)}|${esc(d.date)}">
     <div class="l">
       <div class="t"><span class="name">${esc(shortName(r))}</span>
         ${r.tag ? `<span class="meta">${esc(r.tag)}</span>` : ''}${staleTag}</div>
-      <div class="s">${plats}${dlHtml}${lowTag}</div>
+      <div class="s">${plats}${dlHtml}${lowTag}${susTag}</div>
     </div>
     <div class="r"><b class="num">${yen(row.total)}</b><small>${esc(sub)}</small></div>
   </button>`;
@@ -676,7 +740,7 @@ function renderList(m, cards) {
   const groups = cards.map(c => `<section class="group" id="d-${esc(c.date)}">
     <div class="ghead">
       <b class="num">${esc(md(c.date))}</b><span class="tag">${esc(c.week)}</span>
-      <span class="right">${c.best != null ? `最省 <em class="num">¥${c.best}</em>` : '无航班'}${favBtn(c.date)}</span>
+      <span class="right">${c.best != null ? `最省 <em class="num">¥${c.best}</em>` : '无航班'}${copyBtn(c.date)}${favBtn(c.date)}</span>
     </div>
     ${c.rows.map(r => renderRow(r, c, m)).join('')}
   </section>`).join('');
@@ -702,7 +766,7 @@ function renderMatrix(m, cards) {
           <small>${esc(d.min_sources.join('/'))} ${yen(d.min)}</small>
         </button></td>`;
     }).join('');
-    return `<tr><th><span class="num">${esc(md(c.date))}</span><small>${esc(c.week)}</small>${favBtn(c.date)}</th>${tds}</tr>`;
+    return `<tr><th><span class="num">${esc(md(c.date))}</span><small>${esc(c.week)}</small>${copyBtn(c.date)}${favBtn(c.date)}</th>${tds}</tr>`;
   }).join('');
   return `<div class="matrix"><table>
     <thead><tr><th><button type="button" data-msort="date"${sortAttr('date')}>日期</button></th>${head}</tr></thead>
@@ -731,18 +795,19 @@ function renderRoute(m, key) {
       const t = (o.dep || o.arr) ? `${esc(o.flightno)}${esc(o.star)} ${esc(o.dep)}→${esc(o.arr)}` : '时刻以平台为准';
       const dl = delta(d.trend);
       const lowTag = isLowest(d) ? `<span class="tag60">近 ${lookback()} 天最低</span>` : '';
+      const susTag = d.suspect ? '<span class="tag-suspect">两平台价差大</span>' : '';
       return `<button type="button" class="row${o.best ? ' win' : ''}" data-sheet="${esc(r.key)}|${esc(d.date)}">
         <div class="l">
           <div class="t"><span class="name">${esc(o.name)}</span>
             ${o.discount ? `<span class="meta">${esc(o.discount)}</span>` : ''}</div>
-          <div class="s"><span class="num">${t}</span>${dl ? `<span class="delta ${dl.dir} num">${dl.dir === 'down' ? '↓' : '↑'}¥${Math.abs(dl.diff)}</span>` : ''}${lowTag}</div>
+          <div class="s"><span class="num">${t}</span>${dl ? `<span class="delta ${dl.dir} num">${dl.dir === 'down' ? '↓' : '↑'}¥${Math.abs(dl.diff)}</span>` : ''}${lowTag}${susTag}</div>
         </div>
         <div class="r"><b class="num">${yen(o.price)}</b><small>含税约 ¥${o.total}</small></div>
       </button>`;
     }).join('');
     return `<section class="group">
       <div class="ghead"><b class="num">${esc(md(d.date))}</b><span class="tag">${esc(d.week)}</span>
-        <span class="right">最低 <em class="num">¥${d.min}</em>${favBtn(d.date)}</span></div>
+        <span class="right">最低 <em class="num">¥${d.min}</em>${copyBtn(d.date)}${favBtn(d.date)}</span></div>
       ${rows}
     </section>`;
   }).join('');
@@ -862,6 +927,7 @@ function openSheet(key) {
   if (below) hints.push(`<div class="hint">低于目标价 ¥${threshold}</div>`);
   if (dl && dl.dir === 'down') hints.push(`<div class="hint">较上次下降 ¥${Math.abs(dl.diff)}</div>`);
   if (dl && dl.dir === 'up') hints.push(`<div class="hint warn">较上次上涨 ¥${Math.abs(dl.diff)}</div>`);
+  if (day.suspect) hints.push('<div class="hint warn">两个平台价差超过 35%，可能是不同航班或中转组合，下单前核对</div>');
 
   const recoUrl = (PLATFORM[cheapest.source] || {}).url || '#';
   const reco = `<div class="reco">
@@ -927,6 +993,12 @@ document.getElementById('sort').addEventListener('change', e => {
   render();
 });
 document.getElementById('app').addEventListener('click', e => {
+  const cp = e.target.closest('[data-copy]');
+  if (cp) {
+    const card = buildModel(state.data).cards.find(c => c.date === cp.dataset.copy);
+    if (card) copyText(dayText(card)).then(ok => toast(ok ? '已复制这一天的价格' : '复制失败'));
+    return;
+  }
   const fav = e.target.closest('[data-fav]');
   if (fav) { toggleFav(fav.dataset.fav); render(); return; }
   const ms = e.target.closest('[data-msort]');
