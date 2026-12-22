@@ -31,6 +31,16 @@
       "enabled": true
     },
     {
+      "label": "杭州→海口",
+      "from": "HGH",
+      "to": "HAK",
+      "tag": "每日有班",
+      "sources": ["tongcheng", "ctrip"],
+      "surcharge": 190,
+      "below_price": 1200,
+      "enabled": true
+    },
+    {
       "label": "玉林→杭州（返程，开学用）",
       "from": "YLX",
       "to": "HGH",
