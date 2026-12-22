@@ -3,436 +3,804 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f141b" media="(prefers-color-scheme: dark)">
-<title>机票监控 · 杭州出发</title>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="机票监控">
+<title>机票监控 · 杭州出发比价</title>
 <style>
 :root{
-  --bg:#f5f7fb; --card:#ffffff; --ink:#16202e; --sub:#6b7684; --faint:#9aa5b4;
-  --line:#e8edf4; --line-soft:#f1f4f9;
-  --brand:#2f6bff; --brand-bg:#eef3ff;
-  --good:#0a9d6c; --good-bg:#e8f8f1;
-  --warn:#b45309; --warn-bg:#fdf3e4;
-  --bad:#c0392b; --bad-bg:#fdeeec;
-  --shadow:0 1px 2px rgba(16,24,40,.05), 0 8px 24px rgba(16,24,40,.06);
-  --radius:16px;
+  --bg:#f6f7f9; --surface:#ffffff; --surface-2:#fafbfc; --ink:#0f172a; --sub:#5b6676; --faint:#6f7b8a;
+  --line:#e3e8ef; --line-soft:#eef1f5;
+  --accent:#1a56db; --accent-ink:#ffffff; --accent-soft:#eaf0fd;
+  --good:#067647; --good-soft:#e7f6ee;
+  --warn:#b54708; --warn-soft:#fdf1e3;
+  --bad:#b42318; --bad-soft:#fdecea;
+  --radius:10px;
+  --sticky-h:132px;
+  --safe-b:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme: dark){
   :root{
-    --bg:#0f141b; --card:#171e27; --ink:#eef2f7; --sub:#b3c0ce; --faint:#93a1b2;
-    --line:#2a3647; --line-soft:#222c39;
-    --brand:#7ba2ff; --brand-bg:#1c2a44;
-    --good:#3ddc9f; --good-bg:#12301f;
-    --warn:#e9a23b; --warn-bg:#33260f;
-    --bad:#f0756a; --bad-bg:#331a18;
-    --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+    --bg:#12161d; --surface:#191f28; --surface-2:#1e2530; --ink:#e2e8f0; --sub:#a3b0be; --faint:#8794a3;
+    --line:#263040; --line-soft:#1f2732;
+    --accent:#6ea8ff; --accent-ink:#10141a; --accent-soft:#16233a;
+    --good:#35b779; --good-soft:#12261a;
+    --warn:#e3a008; --warn-soft:#2b2210;
+    --bad:#f85149; --bad-soft:#2c1615;
   }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none !important}
 html,body{margin:0;background:var(--bg);color:var(--ink);
-  font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif}
-body{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
-.num{font-variant-numeric:tabular-nums}
-button{font:inherit;color:inherit}
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased}
+body{padding-bottom:calc(72px + var(--safe-b))}
+body.lock{overflow:hidden}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.yen{font-size:.76em;font-weight:600;margin-right:1px;opacity:.85}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 
-/* ---------- 顶部 ---------- */
-header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
-  backdrop-filter:saturate(180%) blur(12px);-webkit-backdrop-filter:saturate(180%) blur(12px);
-  border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top,0px)) 16px 0}
-.top-row{display:flex;align-items:center;gap:10px;max-width:640px;margin:0 auto}
-.top-row h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.2px}
-.top-row .stamp{margin-left:auto;font-size:12px;color:var(--sub)}
-.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;
-  font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-.btn:active{transform:scale(.97)}
-.btn svg{width:14px;height:14px}
-.tabs{display:flex;gap:6px;max-width:640px;margin:10px auto 0;padding-bottom:10px;overflow-x:auto;
-  scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tab{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--sub);
-  border-radius:999px;padding:6px 14px;font-size:13.5px;cursor:pointer;white-space:nowrap}
-.tab[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
-
-main{max-width:640px;margin:0 auto;padding:14px 12px 0}
-
-/* ---------- 摘要 ---------- */
-.summary{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-  padding:14px 16px;box-shadow:var(--shadow)}
-.summary .k{font-size:12px;color:var(--sub);letter-spacing:.3px}
-.summary .hero{display:flex;align-items:baseline;gap:8px;margin-top:4px;flex-wrap:wrap}
-.summary .hero b{font-size:30px;line-height:1.1;font-weight:700}
-.summary .hero .who{font-size:13px;color:var(--sub)}
-.summary .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.chip{border:1px solid var(--line);border-radius:12px;padding:7px 9px;min-width:0;background:var(--bg)}
-.chip .n{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chip .v{font-size:16px;font-weight:700;margin-top:1px}
-.chip .d{font-size:11.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-/* ---------- 热力日历条 ---------- */
-.heat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
-.hcell{border:1px solid var(--line);border-radius:12px;padding:7px 9px;background:var(--card);min-width:0;
-  text-decoration:none;color:inherit;display:block;scroll-margin-top:130px}
-.hcell .d{font-size:12px;color:var(--sub);white-space:nowrap}
-.hcell .b{display:flex;align-items:baseline;gap:6px;margin-top:2px}
-.hcell .p{font-size:15px;font-weight:700;white-space:nowrap}
-.hcell .r{font-size:11px;color:var(--faint);white-space:nowrap;margin-left:auto;overflow:hidden;
-  text-overflow:ellipsis}
-.hcell.lv1{background:var(--good-bg);border-color:color-mix(in srgb,var(--good) 30%,transparent)}
-.hcell.lv1 .p{color:var(--good)}
-.hcell.lv3{background:var(--warn-bg);border-color:color-mix(in srgb,var(--warn) 28%,transparent)}
-.hcell.lv3 .p{color:var(--warn)}
-
-/* ---------- 每日对比卡 ---------- */
-.daycard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-  margin-top:12px;overflow:hidden;box-shadow:var(--shadow);scroll-margin-top:130px}
-.dayhead{display:flex;align-items:center;gap:8px;padding:12px 14px 10px;border-bottom:1px solid var(--line-soft)}
-.dayhead .date{font-size:16px;font-weight:700}
-.dayhead .week{font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:0 6px}
-.dayhead .best{margin-left:auto;font-size:12px;color:var(--good);background:var(--good-bg);
-  border-radius:999px;padding:2px 9px;white-space:nowrap}
-.row{padding:11px 14px;border-bottom:1px solid var(--line-soft)}
-.row:last-child{border-bottom:0}
-.row .line1{display:flex;align-items:center;gap:8px}
-.row .name{font-size:14.5px;font-weight:600}
-.row .tag{font-size:11px;color:var(--brand);background:var(--brand-bg);border-radius:6px;padding:1px 6px;
+/* ---------- 顶栏 ---------- */
+.chrome{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line)}
+.appbar{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;max-width:1080px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:8px;font-weight:650;font-size:16px;letter-spacing:.2px}
+.brand svg{width:20px;height:20px;color:var(--accent)}
+.stamp{margin-left:auto;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:var(--sub)}
+.iconbtn:hover{background:var(--surface-2);color:var(--ink)}
+.iconbtn:active{background:var(--line-soft)}
+.iconbtn svg{width:18px;height:18px}
+.controls{max-width:1080px;margin:0 auto;padding:0 14px 10px}
+.seg{display:flex;gap:2px;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:2px;
+  overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1 0 auto;min-width:64px;height:32px;padding:0 12px;border-radius:7px;font-size:13.5px;color:var(--sub);
   white-space:nowrap}
-.row .total{margin-left:auto;text-align:right;white-space:nowrap}
-.row .total b{font-size:19px;font-weight:700}
-.row .total small{display:block;font-size:11px;color:var(--faint);margin-top:-2px}
-.row .line2{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:12.5px;color:var(--sub);
-  flex-wrap:wrap}
-.row .plat{display:inline-flex;align-items:center;gap:4px}
-.row .plat .src{font-size:11px;border-radius:5px;padding:0 5px;background:var(--line-soft);color:var(--sub)}
-.row .plat.low .src{background:var(--good-bg);color:var(--good)}
-.row .plat.low b{color:var(--good)}
-.row .badge{font-size:11px;border-radius:6px;padding:1px 6px;white-space:nowrap}
-.row .badge.best{color:var(--good);background:var(--good-bg);font-weight:600}
-.row .badge.plus{color:var(--warn);background:var(--warn-bg)}
-.row .bar{height:5px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);margin-top:8px;
-  overflow:hidden}
-.row .bar i{display:block;height:100%;border-radius:99px;background:var(--faint)}
-.row.win{background:color-mix(in srgb,var(--good) 12%,transparent);
-  box-shadow:inset 3px 0 0 var(--good)}
-.row.win .total b{color:var(--good)}
-.row.win .bar i{background:var(--good)}
-.row.none{color:var(--faint)}
-.row.none .name{color:var(--faint);font-weight:500}
-details.more{margin-top:8px}
-details.more>summary{list-style:none;cursor:pointer;font-size:12px;color:var(--brand);display:inline-flex;
-  align-items:center;gap:4px}
-details.more>summary::-webkit-details-marker{display:none}
-details.more>summary::before{content:"▸";font-size:10px;transition:transform .15s}
-details.more[open]>summary::before{transform:rotate(90deg)}
-.flights{margin-top:8px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.flight{display:flex;align-items:center;gap:8px;padding:7px 10px;font-size:12.5px;color:var(--sub);
-  border-bottom:1px solid var(--line-soft)}
-.flight:last-child{border-bottom:0}
-.flight .src{font-size:11px;background:var(--line-soft);border-radius:5px;padding:0 5px;color:var(--sub)}
-.flight .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.flight .p{font-weight:600;color:var(--ink)}
-.flight .disc{font-size:11px;color:var(--faint)}
+.seg button[aria-selected="true"]{background:var(--surface);color:var(--ink);font-weight:600;
+  box-shadow:0 1px 2px rgba(15,23,42,.08)}
+.filters{display:flex;align-items:center;gap:8px;margin-top:8px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;height:28px;padding:0 11px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;
+  color:var(--sub);background:var(--surface)}
+.chip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);font-weight:600}
+.sort{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--sub);flex:0 0 auto}
+.sort select{font:inherit;font-size:12.5px;color:var(--ink);background:var(--surface);border:1px solid var(--line);
+  border-radius:7px;height:28px;padding:0 6px}
 
-/* ---------- 单航线视图 ---------- */
-.section-title{font-size:13px;color:var(--sub);margin:16px 4px 8px;display:flex;align-items:center;gap:8px}
-.section-title b{color:var(--ink);font-size:15px}
-.routenote{font-size:12.5px;color:var(--sub);margin:0 4px 10px}
+main{max-width:1080px;margin:0 auto;padding:12px 14px 0}
+
+/* ---------- 最佳方案 ---------- */
+.best{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
+.best .k{font-size:12px;color:var(--sub)}
+.best .v{display:flex;align-items:baseline;gap:8px;margin-top:2px;flex-wrap:wrap}
+.best .v b{font-size:30px;font-weight:700;letter-spacing:-.6px;line-height:1.15}
+.best .v span{font-size:12.5px;color:var(--sub)}
+.best .mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:10px;
+  background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.best .mini div{background:var(--surface);padding:7px 9px;min-width:0}
+.best .mini .n{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.best .mini .p{font-size:14.5px;font-weight:650;margin-top:1px}
+.best .mini .d{font-size:11px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- 日期一览 ---------- */
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:10px}
+.strip a{display:block;text-decoration:none;background:var(--surface-2);border-radius:8px;
+  padding:7px 9px;min-width:0;scroll-margin-top:calc(var(--sticky-h) + 8px)}
+.strip .d{font-size:12px;color:var(--sub);white-space:nowrap}
+.strip .b{display:flex;align-items:baseline;gap:6px;margin-top:2px}
+.strip .p{font-size:15px;font-weight:650;white-space:nowrap}
+.strip .r{margin-left:auto;font-size:11px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip a.low{background:var(--good-soft)}
+.strip a.low .p{color:var(--good)}
+.strip a.high .p{color:var(--warn)}
+
+/* ---------- 列表 ---------- */
+.list{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:clip}
+.group{position:relative}
+.ghead{position:sticky;top:var(--sticky-h);z-index:5;display:flex;align-items:center;gap:8px;
+  padding:8px 14px;background:var(--surface-2);border-bottom:1px solid var(--line);
+  border-top:1px solid var(--line);font-size:12.5px;color:var(--sub)}
+.group:first-child .ghead{border-top:0}
+.ghead b{font-size:14px;color:var(--ink);font-weight:650}
+.ghead .tag{font-size:11px;border:1px solid var(--line);border-radius:5px;padding:0 5px;background:var(--surface)}
+.ghead .right{margin-left:auto;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.ghead .right em{font-style:normal;color:var(--good);font-weight:600}
+
+.row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 14px;
+  border-bottom:1px solid var(--line-soft);min-height:62px}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--surface-2)}
+.row:active{background:var(--line-soft)}
+.row.win{background:var(--good-soft);box-shadow:inset 3px 0 0 var(--good)}
+.row.win:hover{background:color-mix(in srgb,var(--good) 16%,var(--surface))}
+.row .l{flex:1;min-width:0}
+.row .t{display:flex;align-items:center;gap:6px}
+.row .name{font-size:14.5px;font-weight:600;white-space:nowrap}
+.row .meta{font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:5px;padding:0 5px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{margin-top:3px;font-size:12.5px;color:var(--sub);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row .s .plat b{font-weight:600;color:var(--ink)}
+.row .s .plat.low b{color:var(--good)}
+.row .s .src{font-size:11px;color:var(--faint);margin-right:3px}
+.row .r{flex:0 0 auto;text-align:right;min-width:86px}
+.row .r b{display:block;font-size:19px;font-weight:700;letter-spacing:-.2px;line-height:1.2}
+.row.win .r b{color:var(--good)}
+.row .r small{display:block;font-size:11px;color:var(--faint);white-space:nowrap}
+.delta{font-size:11px;font-weight:600;white-space:nowrap}
+.delta.down{color:var(--good)}
+.delta.up{color:var(--warn)}
+.row.none{color:var(--faint);min-height:48px;padding:8px 14px}
+.row.none .name{color:var(--faint);font-weight:500}
+.row.none .r small{font-size:12px}
+
+/* ---------- 桌面矩阵 ---------- */
+.matrix{display:none;margin-top:12px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);overflow:clip}
+.matrix table{width:100%;border-collapse:collapse;table-layout:fixed}
+.matrix th,.matrix td{padding:0 14px;text-align:right;border-bottom:1px solid var(--line-soft);font-size:13.5px;
+  height:58px;vertical-align:middle}
+.matrix thead th{background:var(--surface-2);font-size:12px;color:var(--sub);font-weight:600;
+  border-bottom:1px solid var(--line);height:40px;position:sticky;top:var(--sticky-h);z-index:2}
+.matrix th:first-child{text-align:left;white-space:nowrap;width:120px}
+.matrix tbody th{font-weight:600}
+.matrix tbody th small{display:block;font-weight:400;color:var(--sub);font-size:11.5px}
+.matrix td button{width:100%;text-align:right;display:block;padding:2px 0}
+.matrix td b{font-size:16px;font-weight:700}
+.matrix td small{display:block;font-size:11px;color:var(--faint)}
+.matrix td.lv1{background:color-mix(in srgb,var(--good) 9%,var(--surface))}
+.matrix td.lv3{background:color-mix(in srgb,var(--warn) 9%,var(--surface))}
+.matrix td.win{background:var(--good-soft);box-shadow:inset 3px 0 0 var(--good)}
+.matrix td.win b{color:var(--good)}
+.matrix td.na{color:var(--faint);font-size:14px}
+.matrix tr:last-child th,.matrix tr:last-child td{border-bottom:0}
+.legend{display:none;align-items:center;gap:10px;margin:8px 2px 0;font-size:11.5px;color:var(--sub)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.legend .l1{background:color-mix(in srgb,var(--good) 22%,var(--surface))}
+.legend .l3{background:color-mix(in srgb,var(--warn) 22%,var(--surface))}
+.legend .lw{background:var(--good-soft);box-shadow:inset 2px 0 0 var(--good)}
+
+/* ---------- 单航线 ---------- */
+.sechead{display:flex;align-items:baseline;gap:8px;margin:14px 2px 8px}
+.sechead b{font-size:15px}
+.sechead span{font-size:12.5px;color:var(--sub)}
+.note{font-size:12.5px;color:var(--sub);margin:0 2px 8px}
 
 /* ---------- 提醒 ---------- */
-.alerts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-  margin-top:16px;padding:12px 14px;box-shadow:var(--shadow)}
-.alerts h3{font-size:14px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.alerts{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.alerts h3{display:flex;align-items:center;gap:8px;margin:0;padding:11px 14px;font-size:13.5px;
+  border-bottom:1px solid var(--line-soft)}
 .alerts h3 span{font-size:12px;color:var(--sub);font-weight:400}
-.alert{display:flex;gap:8px;padding:7px 0;border-top:1px dashed var(--line);font-size:12.5px;color:var(--sub)}
-.alert:first-of-type{border-top:0}
-.alert .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;margin-top:6px;background:var(--faint)}
+.alert{display:flex;gap:9px;padding:9px 14px;border-bottom:1px solid var(--line-soft);font-size:12.5px;color:var(--sub)}
+.alert:last-of-type{border-bottom:0}
+.alert .dot{flex:0 0 auto;width:6px;height:6px;border-radius:50%;margin-top:6px;background:var(--faint)}
 .alert.k-target .dot{background:var(--good)}
-.alert.k-drop .dot{background:var(--brand)}
+.alert.k-drop .dot{background:var(--accent)}
 .alert.k-low .dot{background:var(--warn)}
 .alert.k-gone .dot{background:var(--bad)}
 .alert .body{flex:1;min-width:0}
 .alert .body b{color:var(--ink);font-weight:600}
-.alert .when{font-size:11.5px;color:var(--faint);white-space:nowrap}
-.alerts .morebtn{margin-top:8px;border:0;background:none;color:var(--brand);font-size:12.5px;padding:0;cursor:pointer}
+.alert .when{font-size:11px;color:var(--faint);white-space:nowrap}
+.alerts .more{display:block;width:100%;padding:10px;font-size:12.5px;color:var(--accent);
+  border-top:1px solid var(--line-soft)}
 
-footer{color:var(--faint);font-size:11.5px;text-align:center;margin:18px 12px 0;line-height:1.8}
-.empty,.error{color:var(--sub);text-align:center;padding:44px 0;font-size:14px}
+footer{color:var(--faint);font-size:11.5px;line-height:1.7;margin:16px 2px 0}
+.empty,.error{text-align:center;padding:40px 0;font-size:14px;color:var(--sub)}
 .error{color:var(--bad)}
-.skeleton{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);height:96px;
+.retry{margin-top:10px;height:32px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.skeleton{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);height:84px;
   margin-top:12px;animation:pulse 1.4s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.55}}
+@keyframes pulse{50%{opacity:.5}}
+
+/* ---------- 底部最佳方案条 ---------- */
+.dealbar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--surface);
+  border-top:1px solid var(--line);padding:9px 14px calc(9px + var(--safe-b));
+  display:flex;align-items:center;gap:10px}
+.dealbar .l{min-width:0;flex:1}
+.dealbar .k{font-size:11px;color:var(--sub)}
+.dealbar .v{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dealbar .v b{font-size:17px;font-weight:700;margin-right:6px}
+.dealbar button{flex:0 0 auto;height:36px;padding:0 14px;border-radius:8px;background:var(--accent);
+  color:var(--accent-ink);font-size:13.5px;font-weight:600}
+
+/* ---------- 详情抽屉 ---------- */
+.backdrop{position:fixed;inset:0;z-index:40;background:rgba(15,23,42,.45);opacity:0;pointer-events:none;
+  transition:opacity .18s ease}
+.backdrop.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--surface);
+  border-radius:16px 16px 0 0;max-height:88vh;display:flex;flex-direction:column;
+  transform:translateY(102%);transition:transform .24s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+.sheet.on{transform:none;visibility:visible}
+.sheet .grab{width:36px;height:4px;border-radius:99px;background:var(--line);margin:8px auto 2px;flex:0 0 auto}
+.sheet header{display:flex;align-items:flex-start;gap:10px;padding:6px 16px 10px;flex:0 0 auto}
+.sheet header .h{flex:1;min-width:0}
+.sheet header .t{font-size:16px;font-weight:650}
+.sheet header .s{font-size:12.5px;color:var(--sub);margin-top:1px}
+.sheet .body{overflow-y:auto;padding:0 16px 16px;-webkit-overflow-scrolling:touch}
+.sheet .total{display:flex;align-items:baseline;gap:8px;padding:2px 0 12px;border-bottom:1px solid var(--line-soft)}
+.sheet .total b{font-size:28px;font-weight:700;letter-spacing:-.4px}
+.sheet .total span{font-size:12.5px;color:var(--sub)}
+.blk{padding:12px 0;border-bottom:1px solid var(--line-soft)}
+.blk:last-child{border-bottom:0}
+.blk h4{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--sub)}
+.kv{display:flex;justify-content:space-between;font-size:13px;padding:3px 0}
+.kv span{color:var(--sub)}
+.kv b{font-weight:600}
+.kv.sum{border-top:1px dashed var(--line);margin-top:5px;padding-top:7px}
+.kv.sum b{font-size:15px}
+.platrow{display:flex;align-items:center;gap:10px;padding:8px 0}
+.platrow .n{font-size:13.5px;font-weight:600;min-width:38px}
+.platrow .info{flex:1;min-width:0;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+.platrow .p{font-size:15px;font-weight:650}
+.platrow .go{flex:0 0 auto;height:30px;padding:0 10px;border:1px solid var(--line);border-radius:7px;
+  font-size:12.5px;color:var(--accent);text-decoration:none;display:inline-flex;align-items:center}
+.platrow .go:hover{background:var(--accent-soft)}
+.platrow.best .p{color:var(--good)}
+.spark{width:100%;height:64px;display:block}
+.spark path{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.spark circle{fill:var(--accent)}
+.spark .area{fill:var(--accent-soft);stroke:none}
+.sparkmeta{display:flex;justify-content:space-between;font-size:11.5px;color:var(--sub);margin-top:4px}
+.hint{font-size:12.5px;padding:7px 10px;border-radius:8px;background:var(--good-soft);color:var(--good);margin-top:8px}
+.hint.warn{background:var(--warn-soft);color:var(--warn)}
+.reco{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line-soft)}
+.reco .l{flex:1;min-width:0}
+.reco .k{font-size:12px;color:var(--sub)}
+.reco .v{font-size:13px;color:var(--sub);margin-top:1px}
+.reco .v b{font-size:18px;font-weight:700;color:var(--ink);margin-right:6px}
+.reco a{flex:0 0 auto;height:38px;padding:0 16px;border-radius:8px;background:var(--accent);color:var(--accent-ink);
+  font-size:13.5px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}
+.blk.fold{padding:0}
+.blk.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;
+  padding:12px 0;font-size:12px;font-weight:600;color:var(--sub)}
+.blk.fold>summary::-webkit-details-marker{display:none}
+.blk.fold>summary::after{content:"展开";font-weight:400;color:var(--accent)}
+.blk.fold[open]>summary::after{content:"收起"}
+.blk.fold .kvs{padding-bottom:12px}
+.spark .ref{stroke:var(--faint);stroke-width:1;stroke-dasharray:3 3}
+.nodata{font-size:12.5px;color:var(--faint);padding:10px 0}
+
 @media (min-width:900px){
-  header.top .top-row,.tabs,main{max-width:1040px}
-  .heat{grid-template-columns:repeat(9,minmax(0,1fr))}
-  .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;margin-top:12px}
-  .cards .daycard{margin-top:0}
+  body{padding-bottom:24px}
+  .strip,.list,.dealbar{display:none}
+  .matrix{display:block}
+  .legend{display:flex}
+  .best .mini{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sheet{left:auto;right:0;top:0;bottom:0;width:420px;max-height:none;border-radius:0;
+    border-left:1px solid var(--line);transform:translateX(102%)}
+  .sheet.on{transform:none}
+  .sheet .grab{display:none}
+  .sheet header{padding-top:16px}
 }
-@media (prefers-reduced-motion:reduce){.skeleton{animation:none}}
+@media (prefers-reduced-motion:reduce){
+  .backdrop,.sheet{transition:none}
+  .skeleton{animation:none}
+}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="top-row">
-    <h1>机票监控</h1>
-    <span class="stamp" id="stamp">加载中…</span>
-    <button class="btn" id="refresh" type="button" aria-label="刷新数据">
+
+<div class="chrome" id="chrome">
+  <div class="appbar">
+    <div class="brand">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-           stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>刷新
+           stroke-linejoin="round" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
+      <span id="brandName">机票监控</span>
+    </div>
+    <span class="stamp" id="stamp">加载中…</span>
+    <button class="iconbtn" id="refresh" type="button" aria-label="刷新数据">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+           stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
     </button>
   </div>
-  <nav class="tabs" id="tabs" role="tablist" aria-label="视图切换"></nav>
-</header>
+  <div class="controls">
+    <div class="seg" id="seg" role="tablist" aria-label="视图"></div>
+    <div class="filters" id="filters">
+      <div class="chips" id="chips" role="group" aria-label="筛选"></div>
+      <label class="sort">排序
+        <select id="sort">
+          <option value="date">按日期</option>
+          <option value="price">按价格</option>
+        </select>
+      </label>
+    </div>
+  </div>
+</div>
 
 <main id="app"><div class="skeleton"></div><div class="skeleton"></div></main>
 <footer id="foot"></footer>
 
+<div class="dealbar" id="dealbar" hidden>
+  <div class="l">
+    <div class="k">最佳方案（含税）</div>
+    <div class="v" id="dealText"></div>
+  </div>
+  <button type="button" id="dealBtn">查看</button>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
+  <div class="grab"></div>
+  <header>
+    <div class="h">
+      <div class="t" id="sheetTitle"></div>
+      <div class="s" id="sheetSub"></div>
+    </div>
+    <button class="iconbtn" id="sheetClose" type="button" aria-label="关闭">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+  <div class="body" id="sheetBody"></div>
+</aside>
+
 <script>
 window.__INLINE_DATA__ = null;
 
+/* ===== 可改的常量 ===== */
+const BRAND = '机票监控';
+const PLATFORM = {
+  tongcheng: {name: '同程', url: 'https://www.ly.com/flights/'},
+  ctrip: {name: '携程', url: 'https://flights.ctrip.com/'},
+};
 const SHORT = {YLX: '玉林直飞', NNG: '南宁', ZHA: '湛江'};
 const KIND = {target: '低于目标价', drop: '较上次降价', low: '近段新低', gone: '航班消失'};
-const state = {data: null, view: 'compare', showAllAlerts: false};
+const FILTERS = [
+  {id: 'all', name: '全部日期'},
+  {id: 'direct', name: '仅直飞日'},
+  {id: 'cheap', name: '低于阈值'},
+];
 
-function esc(s){
+/* ===== 状态 ===== */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('fw.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('fw.' + k, JSON.stringify(v)); } catch (e) {} },
+};
+const state = {
+  data: null,
+  view: store.get('view', 'compare'),
+  filter: store.get('filter', 'all'),
+  sort: store.get('sort', 'date'),
+  showAllAlerts: false,
+  sheetKey: null,
+};
+
+/* ===== 工具 ===== */
+function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"]/g,
-    c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 }
-function shortName(route){
+function shortName(route) {
   const code = (route.key || '').split('-')[1];
   return SHORT[code] || route.label.replace(/^杭州→/, '').replace(/（.*$/, '');
 }
-function weekOf(iso){
+function weekOf(iso) {
   const d = new Date(iso + 'T00:00:00');
   return '周' + '一二三四五六日'[(d.getDay() + 6) % 7];
 }
-function md(iso){ return iso.slice(5).replace('-', '/'); }
-
-/* 把三条线的数据按日期对齐，方便同一天横向比较 */
-function buildCompare(data){
-  const routes = data.routes || [];
-  const dates = new Set();
-  routes.forEach(r => (r.days || []).forEach(d => dates.add(d.date)));
-  const list = [...dates].sort();
-  const cards = list.map(date => {
-    const rows = routes.map(route => {
-      const day = (route.days || []).find(d => d.date === date);
-      return day ? {route, day, total: day.total_min} : {route, day: null, total: null};
-    });
-    const avail = rows.filter(r => r.day);
-    const best = avail.length ? Math.min(...avail.map(r => r.total)) : null;
-    const week = avail.length ? avail[0].day.week : weekOf(date);
-    return {date, week, rows, best};
-  });
-  const totals = cards.flatMap(c => c.rows.filter(r => r.day).map(r => r.total));
-  return {cards, min: Math.min(...totals), max: Math.max(...totals)};
-}
-
-function level(v, min, max){
+function md(iso) { return iso.slice(5).replace('-', '/'); }
+function yen(n) { return '<span class="yen">¥</span>' + n; }
+function platformName(id) { return (PLATFORM[id] || {}).name || id; }
+function heatLevel(v, min, max) {
   if (max === min) return 2;
   const t = (v - min) / (max - min);
   return t < 0.34 ? 1 : t > 0.67 ? 3 : 2;
 }
 
-function renderTabs(data){
-  const tabs = document.getElementById('tabs');
-  const items = [{id: 'compare', name: '对比'}]
-    .concat((data.routes || []).map(r => ({id: r.key, name: shortName(r)})));
-  tabs.innerHTML = items.map(t =>
-    `<button class="tab" role="tab" type="button" data-view="${esc(t.id)}"
-       aria-selected="${t.id === state.view}">${esc(t.name)}</button>`).join('');
+/* ===== 数据模型：按日期把三条线对齐 ===== */
+function buildModel(data) {
+  const routes = data.routes || [];
+  const dateSet = new Set();
+  routes.forEach(r => (r.days || []).forEach(d => dateSet.add(d.date)));
+  const cards = [...dateSet].sort().map(date => {
+    const rows = routes.map(route => {
+      const day = (route.days || []).find(d => d.date === date) || null;
+      return {route, day, total: day ? day.total_min : null};
+    });
+    const avail = rows.filter(r => r.day);
+    const first = avail.length ? avail[0].day.week : weekOf(date);
+    return {
+      date, week: first, rows,
+      best: avail.length ? Math.min(...avail.map(r => r.total)) : null,
+      fare: avail.length ? Math.min(...avail.map(r => r.day.min)) : null,
+    };
+  });
+  const totals = cards.flatMap(c => c.rows.filter(r => r.day).map(r => r.total));
+  const all = [];
+  routes.forEach(r => (r.days || []).forEach(d => all.push({route: r, day: d})));
+  all.sort((a, b) => a.day.total_min - b.day.total_min);
+  return {routes, cards, all, min: Math.min(...totals), max: Math.max(...totals), top: all[0] || null};
 }
 
-function renderSummary(data, cmp){
-  const all = [];
-  (data.routes || []).forEach(r => (r.days || []).forEach(d => all.push({route: r, day: d})));
-  if (!all.length) return '';
-  all.sort((a, b) => a.day.total_min - b.day.total_min);
-  const top = all[0];
-  const perRoute = (data.routes || []).map(r => {
+function delta(trend) {
+  if (!trend || trend.length < 2) return null;
+  const a = trend[trend.length - 2].p, b = trend[trend.length - 1].p;
+  if (b === a) return null;
+  return {diff: b - a, dir: b < a ? 'down' : 'up'};
+}
+
+function visibleCards(m) {
+  const below = state.data.below_price;
+  let cards = m.cards;
+  if (state.filter === 'direct') {
+    cards = cards.filter(c => c.rows.some(r => r.day && r.route.single_flight));
+  } else if (state.filter === 'cheap') {
+    cards = cards.filter(c => c.fare != null && c.fare <= below);
+  }
+  if (state.sort === 'price') {
+    cards = cards.slice().sort((a, b) => (a.best ?? 1e9) - (b.best ?? 1e9));
+  }
+  return cards;
+}
+
+/* ===== 渲染 ===== */
+function renderChrome() {
+  document.getElementById('brandName').textContent = BRAND;
+  document.title = BRAND + ' · 杭州出发比价';
+  const data = state.data;
+  const seg = document.getElementById('seg');
+  const items = [{id: 'compare', name: '对比'}].concat(
+    (data.routes || []).map(r => ({id: r.key, name: shortName(r)})));
+  if (!items.some(i => i.id === state.view)) state.view = 'compare';
+  seg.innerHTML = items.map(i =>
+    `<button type="button" role="tab" data-view="${esc(i.id)}" aria-selected="${i.id === state.view}">${esc(i.name)}</button>`
+  ).join('');
+
+  const filters = document.getElementById('filters');
+  filters.hidden = state.view !== 'compare';
+  document.getElementById('chips').innerHTML = FILTERS.map(f =>
+    `<button type="button" class="chip" data-filter="${f.id}" aria-pressed="${f.id === state.filter}">${esc(f.name)}</button>`
+  ).join('');
+  document.getElementById('sort').value = state.sort;
+
+  const ts = (data.generated_at || '').replace('T', ' ').slice(5, 16);
+  document.getElementById('stamp').textContent = `更新 ${ts}`;
+  const chrome = document.getElementById('chrome');
+  document.documentElement.style.setProperty('--sticky-h', chrome.offsetHeight + 'px');
+}
+
+function renderBest(m) {
+  if (!m.top) return '';
+  const top = m.top;
+  const per = m.routes.map(r => {
     if (!r.days || !r.days.length) return '';
-    const d = r.days.reduce((m, x) => (x.total_min < m.total_min ? x : m));
-    return `<div class="chip">
-      <div class="n">${esc(shortName(r))}最低</div>
-      <div class="v num">¥${d.total_min}</div>
+    const d = r.days.reduce((a, b) => (b.total_min < a.total_min ? b : a));
+    return `<div>
+      <div class="n">${esc(shortName(r))}</div>
+      <div class="p num">${yen(d.total_min)}</div>
       <div class="d">${esc(md(d.date))} ${esc(d.week)}</div>
-    </div>`;  }).join('');
-  return `<section class="summary">
-    <div class="k">窗口内最省（含税${top.route.connect_cost ? ' + 接驳' : ''}）</div>
-    <div class="hero">
-      <b class="num">¥${top.day.total_min}</b>
-      <span class="who">${esc(md(top.day.date))} ${esc(top.day.week)} · ${esc(shortName(top.route))}
-        · 裸票 ¥${top.day.min}（${esc(top.day.min_sources.join('/'))}）</span>
+    </div>`;
+  }).join('');
+  const extra = top.route.connect_cost ? '（含接驳）' : '';
+  return `<section class="best">
+    <div class="k">窗口内最省${extra}</div>
+    <div class="v">
+      <b class="num">${yen(top.day.total_min)}</b>
+      <span>${esc(md(top.day.date))} ${esc(top.day.week)} · ${esc(shortName(top.route))} · 裸票 ¥${top.day.min}（${esc(top.day.min_sources.join('/'))}）</span>
     </div>
-    <div class="chips">${perRoute}</div>
+    <div class="mini">${per}</div>
   </section>`;
 }
 
-function renderHeat(cmp){
-  if (!cmp.cards.length) return '';
-  const cells = cmp.cards.map(c => {
+function renderStrip(m, cards) {
+  if (!cards.length) return '';
+  const cells = cards.map(c => {
     const win = c.rows.find(r => r.day && r.total === c.best);
-    const lv = c.best == null ? 2 : level(c.best, cmp.min, cmp.max);
-    return `<a class="hcell lv${lv}" href="#d-${esc(c.date)}">
+    const lv = c.best == null ? '' : (c.best === m.min ? ' low' : (c.best === m.max ? ' high' : ''));
+    return `<a class="${lv.trim()}" href="#d-${esc(c.date)}" data-date="${esc(c.date)}">
       <div class="d">${esc(md(c.date))} ${esc(c.week)}</div>
-      <div class="b">
-        <span class="p num">${c.best == null ? '—' : '¥' + c.best}</span>
-        <span class="r">${win ? esc(shortName(win.route)) : '无航班'}</span>
-      </div>
+      <div class="b"><span class="p num">${c.best == null ? '—' : yen(c.best)}</span>
+        <span class="r">${win ? esc(shortName(win.route)) : '无航班'}</span></div>
     </a>`;
   }).join('');
-  return `<div class="heat" aria-label="每日最省价一览">${cells}</div>`;
+  return `<nav class="strip" aria-label="每日最省价">${cells}</nav>`;
 }
 
-function renderRow(row, card, cmp){
+function renderRow(row, card, m) {
   const r = row.route;
   if (!row.day) {
     return `<div class="row none">
-      <div class="line1"><span class="name">${esc(shortName(r))}</span>
-        <span class="total"><small>当天没有航班</small></span></div>
+      <div class="l"><div class="t"><span class="name">${esc(shortName(r))}</span></div></div>
+      <div class="r"><small>当天没有航班</small></div>
     </div>`;
   }
   const d = row.day;
   const win = row.total === card.best;
   const offers = d.offers.slice().sort((a, b) => a.price - b.price);
   const plats = offers.map(o =>
-    `<span class="plat${o.price === d.min ? ' low' : ''}"><span class="src">${esc(o.name)}</span>
-      <b class="num">¥${o.price}</b></span>`).join('');
-  const badge = win
-    ? `<span class="badge best">当日最省</span>`
-    : `<span class="badge plus">+¥${row.total - card.best}</span>`;
-  const width = cmp.max ? Math.max(6, Math.round(row.total / cmp.max * 100)) : 0;
-  const flights = offers.map(o => {
-    const t = (o.dep || o.arr)
-      ? `${esc(o.flightno)}${esc(o.star)} ${esc(o.dep)}→${esc(o.arr)}`
-      : '航班时刻以平台为准';
-    return `<div class="flight">
-      <span class="src">${esc(o.name)}</span>
-      <span class="t num">${t}</span>
-      ${o.discount ? `<span class="disc">${esc(o.discount)}</span>` : ''}
-      <span class="p num">¥${o.price}</span>
-    </div>`;
-  }).join('');
-  const extra = r.connect_cost
-    ? `含税 ¥${d.min + r.surcharge} + 接驳 ¥${r.connect_cost}` : `含税约 ¥${d.total_min}`;
-  return `<div class="row${win ? ' win' : ''}">
-    <div class="line1">
-      <span class="name">${esc(shortName(r))}</span>
-      ${r.tag ? `<span class="tag">${esc(r.tag)}</span>` : ''}
-      <span class="total"><b class="num">¥${row.total}</b><small>${esc(extra)}</small></span>
+    `<span class="plat${o.price === d.min ? ' low' : ''}"><span class="src">${esc(o.name)}</span><b class="num">¥${o.price}</b></span>`
+  ).join('');
+  const dl = delta(d.trend);
+  const dlHtml = dl ? `<span class="delta ${dl.dir} num">${dl.dir === 'down' ? '↓' : '↑'}¥${Math.abs(dl.diff)}</span>` : '';
+  const sub = r.connect_cost ? `含税 ¥${d.min + r.surcharge} + 接驳 ¥${r.connect_cost}` : '含税';
+  return `<button type="button" class="row${win ? ' win' : ''}" data-sheet="${esc(r.key)}|${esc(d.date)}">
+    <div class="l">
+      <div class="t"><span class="name">${esc(shortName(r))}</span>
+        ${r.tag ? `<span class="meta">${esc(r.tag)}</span>` : ''}</div>
+      <div class="s">${plats}${dlHtml}</div>
     </div>
-    <div class="line2">${plats}${badge}</div>
-    <div class="bar"><i style="width:${width}%"></i></div>
-    <details class="more"><summary>航班与裸票价</summary>
-      <div class="flights">${flights}</div>
-    </details>
+    <div class="r"><b class="num">${yen(row.total)}</b><small>${esc(sub)}</small></div>
+  </button>`;
+}
+
+function renderList(m, cards) {
+  if (!cards.length) return '<div class="empty">没有符合筛选条件的日期</div>';
+  const groups = cards.map(c => `<section class="group" id="d-${esc(c.date)}">
+    <div class="ghead">
+      <b class="num">${esc(md(c.date))}</b><span class="tag">${esc(c.week)}</span>
+      <span class="right">${c.best != null ? `最省 <em class="num">¥${c.best}</em>` : '无航班'}</span>
+    </div>
+    ${c.rows.map(r => renderRow(r, c, m)).join('')}
+  </section>`).join('');
+  return `<div class="list">${groups}</div>`;
+}
+
+function renderMatrix(m, cards) {
+  if (!cards.length) return '<div class="empty">没有符合筛选条件的日期</div>';
+  const head = m.routes.map(r => `<th>${esc(shortName(r))}</th>`).join('');
+  const rows = cards.map(c => {
+    const tds = c.rows.map(row => {
+      if (!row.day) return '<td class="na" title="当天没有航班">—</td>';
+      const d = row.day;
+      const win = row.total === c.best;
+      const lv = heatLevel(row.total, m.min, m.max);
+      return `<td class="lv${lv}${win ? ' win' : ''}">
+        <button type="button" data-sheet="${esc(row.route.key)}|${esc(d.date)}">
+          <b class="num">${yen(row.total)}</b>
+          <small>${esc(d.min_sources.join('/'))} ${yen(d.min)}</small>
+        </button></td>`;
+    }).join('');
+    return `<tr><th class="num">${esc(md(c.date))}<small>${esc(c.week)}</small></th>${tds}</tr>`;
+  }).join('');
+  return `<div class="matrix"><table>
+    <thead><tr><th>日期</th>${head}</tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div>
+  <div class="legend" aria-label="配色说明">
+    <span><i class="lw"></i>当天最省</span>
+    <span><i class="l1"></i>相对便宜</span>
+    <span><i class="l3"></i>相对偏贵</span>
+    <span>按窗口内全部价格比较</span>
   </div>`;
 }
 
-function renderCompare(data){
-  const cmp = buildCompare(data);
-  if (!cmp.cards.length) return '<div class="empty">窗口内暂无可用航班</div>';
-  const cards = cmp.cards.map(c => `<section class="daycard" id="d-${esc(c.date)}">
-    <div class="dayhead">
-      <span class="date num">${esc(md(c.date))}</span>
-      <span class="week">${esc(c.week)}</span>
-      ${c.best != null ? `<span class="best">最省 ¥${c.best}</span>` : ''}
-    </div>
-    ${c.rows.map(r => renderRow(r, c, cmp)).join('')}
-  </section>`).join('');
-  return renderSummary(data, cmp) + renderHeat(cmp) + `<div class="cards">${cards}</div>`;
+function renderCompare(m) {
+  const cards = visibleCards(m);
+  return renderBest(m) + renderStrip(m, cards) + renderList(m, cards) + renderMatrix(m, cards);
 }
 
-function renderRoute(data, key){
-  const r = (data.routes || []).find(x => x.key === key);
+function renderRoute(m, key) {
+  const r = m.routes.find(x => x.key === key);
   if (!r) return '<div class="empty">没有这条航线的数据</div>';
   if (!r.days || !r.days.length) return '<div class="empty">窗口内没有可用航班</div>';
-  const cmp = buildCompare(data);
-  const cards = r.days.map(d => {
+  const groups = r.days.map(d => {
     const offers = d.offers.slice().sort((a, b) => a.price - b.price);
     const rows = offers.map(o => {
-      const t = (o.dep || o.arr)
-        ? `${esc(o.flightno)}${esc(o.star)} ${esc(o.dep)}→${esc(o.arr)}` : '航班时刻以平台为准';
-      const badge = o.best
-        ? (d.min_sources.length > 1 ? '<span class="badge best">持平最低</span>'
-                                    : '<span class="badge best">最低</span>')
-        : `<span class="badge plus">+¥${o.diff}</span>`;
-      return `<div class="row${o.best ? ' win' : ''}">
-        <div class="line1">
-          <span class="name">${esc(o.name)}</span>
-          ${o.discount ? `<span class="tag">${esc(o.discount)}</span>` : ''}
-          <span class="total"><b class="num">¥${o.price}</b><small>含税约 ¥${o.total}</small></span>
+      const t = (o.dep || o.arr) ? `${esc(o.flightno)}${esc(o.star)} ${esc(o.dep)}→${esc(o.arr)}` : '时刻以平台为准';
+      const dl = delta(d.trend);
+      return `<button type="button" class="row${o.best ? ' win' : ''}" data-sheet="${esc(r.key)}|${esc(d.date)}">
+        <div class="l">
+          <div class="t"><span class="name">${esc(o.name)}</span>
+            ${o.discount ? `<span class="meta">${esc(o.discount)}</span>` : ''}</div>
+          <div class="s"><span class="num">${t}</span>${dl ? `<span class="delta ${dl.dir} num">${dl.dir === 'down' ? '↓' : '↑'}¥${Math.abs(dl.diff)}</span>` : ''}</div>
         </div>
-        <div class="line2"><span class="num">${t}</span>${badge}</div>
-      </div>`;
+        <div class="r"><b class="num">${yen(o.price)}</b><small>含税约 ¥${o.total}</small></div>
+      </button>`;
     }).join('');
-    return `<section class="daycard">
-      <div class="dayhead">
-        <span class="date num">${esc(md(d.date))}</span>
-        <span class="week">${esc(d.week)}</span>
-        <span class="best">最低 ¥${d.min}</span>
-      </div>${rows}
+    return `<section class="group">
+      <div class="ghead"><b class="num">${esc(md(d.date))}</b><span class="tag">${esc(d.week)}</span>
+        <span class="right">最低 <em class="num">¥${d.min}</em></span></div>
+      ${rows}
     </section>`;
   }).join('');
-  const note = r.note ? `<div class="routenote">${esc(r.note)}（接驳 +¥${r.connect_cost}）</div>` : '';
-  return `<div class="section-title"><b>${esc(r.label)}</b>${esc(r.tag || '')}</div>${note}
-    <div class="cards">${cards}</div>`;
+  const note = r.note ? `<div class="note">${esc(r.note)}（接驳 +¥${r.connect_cost}）</div>` : '';
+  return `<div class="sechead"><b>${esc(r.label)}</b><span>${esc(r.tag || '')}</span></div>${note}
+    <div class="list">${groups}</div>`;
 }
 
-function renderAlerts(data){
-  const alerts = data.alerts || [];
+function renderAlerts() {
+  const alerts = state.data.alerts || [];
   if (!alerts.length) return '';
-  const shown = state.showAllAlerts ? alerts : alerts.slice(0, 5);
   const names = {};
-  (data.routes || []).forEach(r => { names[r.key] = shortName(r); });
+  (state.data.routes || []).forEach(r => { names[r.key] = shortName(r); });
+  const shown = state.showAllAlerts ? alerts : alerts.slice(0, 5);
   const rows = shown.map(a => `<div class="alert k-${esc(a.kind)}">
     <span class="dot"></span>
     <div class="body">
       <b>${esc(names[a.route] || a.route)}</b> ${esc(md(a.date))}
       ${a.kind === 'gone' ? '' : `<span class="num">¥${a.price}</span> · `}${esc(a.desc)}
-      <div class="when num">${esc((a.ts || '').slice(5, 16).replace('T', ' '))} · ${esc(KIND[a.kind] || a.kind)}</div>
     </div>
+    <span class="when num">${esc((a.ts || '').slice(5, 16).replace('T', ' '))}</span>
   </div>`).join('');
   const more = alerts.length > 5
-    ? `<button class="morebtn" type="button" id="toggleAlerts">${
-        state.showAllAlerts ? '收起' : '展开全部 ' + alerts.length + ' 条'}</button>` : '';
+    ? `<button type="button" class="more" id="toggleAlerts">${state.showAllAlerts ? '收起' : '展开全部 ' + alerts.length + ' 条'}</button>`
+    : '';
   return `<section class="alerts"><h3>最近提醒<span>共 ${alerts.length} 条</span></h3>${rows}${more}</section>`;
 }
 
-function render(){
+function renderDealbar(m) {
+  const bar = document.getElementById('dealbar');
+  if (!m.top || state.view !== 'compare') { bar.hidden = true; return; }
+  const top = m.top;
+  bar.hidden = false;
+  document.getElementById('dealText').innerHTML =
+    `<b class="num">${yen(top.day.total_min)}</b>${esc(md(top.day.date))} ${esc(top.day.week)} · ${esc(shortName(top.route))}`;
+  document.getElementById('dealBtn').dataset.sheet = `${top.route.key}|${top.day.date}`;
+}
+
+function render() {
   const data = state.data;
   const app = document.getElementById('app');
-  const stamp = document.getElementById('stamp');
   if (!data || !data.routes || !data.routes.length) {
     app.innerHTML = '<div class="empty">暂无数据，等下一次抓取</div>';
-    stamp.textContent = '暂无数据';
+    document.getElementById('stamp').textContent = '暂无数据';
+    document.getElementById('dealbar').hidden = true;
     return;
   }
-  const ts = (data.generated_at || '').replace('T', ' ').slice(5, 16);
-  stamp.textContent = `更新 ${ts} · 窗口 ${md(data.window.begin)}–${md(data.window.end)} · 阈值 ¥${data.below_price}`;
-  renderTabs(data);
-  const body = state.view === 'compare' ? renderCompare(data) : renderRoute(data, state.view);
-  app.innerHTML = body + renderAlerts(data);
-
+  const m = buildModel(data);
+  renderChrome();
+  app.innerHTML = (state.view === 'compare' ? renderCompare(m) : renderRoute(m, state.view)) + renderAlerts();
+  renderDealbar(m);
   const notes = ['价格为定时快照，下单以平台实时价为准'];
   if (data.routes.some(r => r.single_flight)) notes.push('带 * 的航班时刻取自同程（该航线每日一班）');
   document.getElementById('foot').textContent = notes.join(' · ');
 }
 
-document.getElementById('tabs').addEventListener('click', e => {
-  const b = e.target.closest('.tab');
+/* ===== 详情抽屉 ===== */
+function sparkline(trend, threshold) {
+  if (!trend || trend.length < 2) return '<div class="nodata">数据还不够，多抓几次就有走势了</div>';
+  const w = 320, h = 64, pad = 6;
+  const ps = trend.map(p => p.p);
+  const min = Math.min(...ps), max = Math.max(...ps), span = (max - min) || 1;
+  const y = v => h - pad - ((v - min) / span) * (h - pad * 2);
+  const pts = trend.map((p, i) => [pad + (i / (trend.length - 1)) * (w - pad * 2), y(p.p)]);
+  const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const area = line + ` L${pts[pts.length - 1][0].toFixed(1)} ${h} L${pts[0][0].toFixed(1)} ${h} Z`;
+  const last = pts[pts.length - 1];
+  const dl = delta(trend);
+  const change = dl ? `最近一次 ${dl.dir === 'down' ? '降' : '涨'} ¥${Math.abs(dl.diff)}` : '最近一次持平';
+  const showRef = threshold != null && threshold >= min && threshold <= max;
+  const ref = showRef
+    ? `<line class="ref" x1="${pad}" x2="${w - pad}" y1="${y(threshold).toFixed(1)}" y2="${y(threshold).toFixed(1)}"/>`
+    : '';
+  const refText = showRef ? ` · 虚线=阈值 ¥${threshold}` : '';
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img"
+      aria-label="近 ${trend.length} 次抓取的价格走势">
+      <path class="area" d="${area}"/>${ref}<path d="${line}"/>
+      <circle cx="${pts[0][0].toFixed(1)}" cy="${pts[0][1].toFixed(1)}" r="2.5" opacity=".45"/>
+      <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="3"/></svg>
+    <div class="sparkmeta"><span>低 ¥${min} · 高 ¥${max}${esc(refText)}</span><span>${esc(change)}</span></div>
+    <div class="sparkmeta"><span>${esc(trend[0].t)}</span><span>${esc(trend[trend.length - 1].t)}</span></div>`;
+}
+
+function openSheet(key) {
+  const data = state.data;
+  const [routeKey, date] = key.split('|');
+  const route = (data.routes || []).find(r => r.key === routeKey);
+  if (!route) return;
+  const day = (route.days || []).find(d => d.date === date);
+  if (!day) return;
+  state.sheetKey = key;
+  const offers = day.offers.slice().sort((a, b) => a.price - b.price);
+  const cheapest = offers[0];
+  const below = day.min <= data.below_price;
+  const dl = delta(day.trend);
+
+  document.getElementById('sheetTitle').textContent = `${shortName(route)} · ${md(date)} ${day.week}`;
+  document.getElementById('sheetSub').textContent = route.label + (route.tag ? ' · ' + route.tag : '');
+
+  const platRows = offers.map(o => {
+    const info = (o.dep || o.arr)
+      ? `${esc(o.flightno)}${esc(o.star)} ${esc(o.dep)}→${esc(o.arr)}${o.discount ? ' · ' + esc(o.discount) : ''}`
+      : (o.discount ? esc(o.discount) : '时刻以平台为准');
+    const url = (PLATFORM[o.source] || {}).url || '#';
+    return `<div class="platrow${o.price === day.min ? ' best' : ''}">
+      <span class="n">${esc(o.name)}</span>
+      <span class="info num">${info}</span>
+      <span class="p num">${yen(o.price)}</span>
+      <a class="go" href="${esc(url)}" target="_blank" rel="noopener noreferrer">去${esc(o.name)}</a>
+    </div>`;
+  }).join('');
+
+  const hints = [];
+  if (below) hints.push(`<div class="hint">低于目标价 ¥${data.below_price}</div>`);
+  if (dl && dl.dir === 'down') hints.push(`<div class="hint">较上次下降 ¥${Math.abs(dl.diff)}</div>`);
+  if (dl && dl.dir === 'up') hints.push(`<div class="hint warn">较上次上涨 ¥${Math.abs(dl.diff)}</div>`);
+
+  const recoUrl = (PLATFORM[cheapest.source] || {}).url || '#';
+  const reco = `<div class="reco">
+    <div class="l">
+      <div class="k">最便宜的平台</div>
+      <div class="v"><b class="num">${yen(cheapest.price)}</b>${esc(cheapest.name)}${
+        offers.length > 1 ? ` · 另一平台 ¥${offers[1].price}` : ''}</div>
+    </div>
+    <a href="${esc(recoUrl)}" target="_blank" rel="noopener noreferrer">去${esc(cheapest.name)}</a>
+  </div>`;
+
+  document.getElementById('sheetBody').innerHTML = `
+    <div class="total"><b class="num">${yen(day.total_min)}</b><span>含税${route.connect_cost ? ' + 接驳' : ''}总价</span></div>
+    ${hints.join('')}
+    ${reco}
+    <div class="blk"><h4>平台对比</h4>${platRows}</div>
+    <details class="blk fold"><summary>费用拆解</summary>
+      <div class="kvs">
+        <div class="kv"><span>裸票（${esc(day.min_sources.join('/'))}）</span><b class="num">¥${day.min}</b></div>
+        <div class="kv"><span>机建 + 燃油</span><b class="num">¥${route.surcharge}</b></div>
+        ${route.connect_cost ? `<div class="kv"><span>接驳（${esc(route.note || '其他交通')}）</span><b class="num">¥${route.connect_cost}</b></div>` : ''}
+        <div class="kv sum"><span>合计</span><b class="num">¥${day.total_min}</b></div>
+      </div>
+    </details>
+    <div class="blk"><h4>价格走势（裸票，近 ${day.trend ? day.trend.length : 0} 次抓取）</h4>
+      ${sparkline(day.trend, data.below_price)}</div>`;
+
+  const sheet = document.getElementById('sheet');
+  document.getElementById('backdrop').classList.add('on');
+  sheet.classList.add('on');
+  document.body.classList.add('lock');
+  document.getElementById('sheetClose').focus();
+}
+
+function closeSheet() {
+  state.sheetKey = null;
+  document.getElementById('backdrop').classList.remove('on');
+  document.getElementById('sheet').classList.remove('on');
+  document.body.classList.remove('lock');
+}
+
+/* ===== 事件 ===== */
+document.getElementById('seg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-view]');
   if (!b) return;
   state.view = b.dataset.view;
+  store.set('view', state.view);
+  closeSheet();
   render();
   window.scrollTo({top: 0, behavior: 'smooth'});
 });
-
+document.getElementById('chips').addEventListener('click', e => {
+  const b = e.target.closest('button[data-filter]');
+  if (!b) return;
+  state.filter = b.dataset.filter;
+  store.set('filter', state.filter);
+  render();
+});
+document.getElementById('sort').addEventListener('change', e => {
+  state.sort = e.target.value;
+  store.set('sort', state.sort);
+  render();
+});
 document.getElementById('app').addEventListener('click', e => {
+  const row = e.target.closest('[data-sheet]');
+  if (row) { openSheet(row.dataset.sheet); return; }
+  const jump = e.target.closest('a[data-date]');
+  if (jump) {
+    e.preventDefault();
+    const el = document.getElementById('d-' + jump.dataset.date);
+    if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
+    return;
+  }
   if (e.target.id === 'toggleAlerts') {
     state.showAllAlerts = !state.showAllAlerts;
     render();
   }
 });
+document.getElementById('dealBtn').addEventListener('click', e => {
+  if (e.currentTarget.dataset.sheet) openSheet(e.currentTarget.dataset.sheet);
+});
+document.getElementById('sheetClose').addEventListener('click', closeSheet);
+document.getElementById('backdrop').addEventListener('click', closeSheet);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && state.sheetKey) closeSheet();
+});
+window.addEventListener('resize', () => {
+  const chrome = document.getElementById('chrome');
+  document.documentElement.style.setProperty('--sticky-h', chrome.offsetHeight + 'px');
+});
 
-async function load(){
+async function load() {
   if (window.__INLINE_DATA__) { state.data = window.__INLINE_DATA__; render(); return; }
   const app = document.getElementById('app');
   try {
@@ -441,13 +809,15 @@ async function load(){
     state.data = await r.json();
     render();
   } catch (e) {
-    app.innerHTML = '<div class="error">加载失败：' + esc(e.message) +
-      '<br>请确认 data.json 已生成，或点右上角刷新重试</div>';
+    app.innerHTML = `<div class="error">数据加载失败：${esc(e.message)}
+      <div><button type="button" class="retry" id="retry">重试</button></div></div>`;
     document.getElementById('stamp').textContent = '加载失败';
+    const btn = document.getElementById('retry');
+    if (btn) btn.addEventListener('click', () => { app.innerHTML = '<div class="skeleton"></div>'; load(); });
   }
 }
-
 document.getElementById('refresh').addEventListener('click', () => {
+  closeSheet();
   document.getElementById('app').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>';
   load();
 });

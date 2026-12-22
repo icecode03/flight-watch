@@ -22,6 +22,7 @@ import watch  # noqa: E402  复用抓取器与格式工具
 
 DOCS = BASE_DIR / "docs"
 LOOKBACK_DAYS = 60
+TREND_POINTS = 20
 CN_TZ = timezone(timedelta(hours=8))
 
 
@@ -238,6 +239,16 @@ def main():
                 "single_flight": bool(route.get("single_flight")),
                 "days": days,
             })
+
+    # ---- 价格走势：每个日期取近 N 次抓取的当日最低裸票价（跨平台取低） ----
+    series = {}
+    for h in history + new_history:
+        series.setdefault((h["route"], h["date"]), {}).setdefault(h["ts"], []).append(h["price"])
+    for r in out["routes"]:
+        for d in r["days"]:
+            snaps = series.get((r["key"], d["date"]), {})
+            d["trend"] = [{"t": t[5:16].replace("T", " "), "p": min(ps)}
+                          for t, ps in sorted(snaps.items())[-TREND_POINTS:]]
 
     # ---- 落盘 ----
     out["alerts"] = (new_alerts[::-1] + alerts_log)[:30]
