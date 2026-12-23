@@ -1,5 +1,14 @@
 [
  {
+  "ts": "2026-12-24T00:20:32",
+  "route": "HGH-HAK",
+  "source": "ctrip",
+  "date": "2027-01-30",
+  "kind": "drop",
+  "price": 1470,
+  "desc": "较上次下降 ¥177（原 ¥1647）"
+ },
+ {
   "ts": "2026-12-23T13:20:23",
   "route": "HGH-ZHA",
   "source": "tongcheng",
