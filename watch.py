@@ -440,7 +440,7 @@ def best_of(merged_item, sources):
 
 
 def est_total(route, price):
-    return price + route.get("surcharge", 190) + route.get("connect_cost", 0)
+    return price + route.get("surcharge", 200) + route.get("connect_cost", 0)
 
 
 def fmt_console(route, merged, alerts, cfg):
@@ -778,7 +778,7 @@ def _route_section(route, key, con, cfg):
                     f'<td class="num price">¥{p}</td><td>{esc(disc) or "—"}</td>'
                     f'<td class="num">¥{est_total(route, p)}</td><td>{cmp_txt}</td></tr>')
         parts.append('</tbody></table>')
-        extra_desc = f"票价 + 机建燃油约 ¥{route.get('surcharge', 190)}"
+        extra_desc = f"票价 + 机建燃油约 ¥{route.get('surcharge', 200)}"
         if route.get("connect_cost"):
             extra_desc += f" + 动车约 ¥{route['connect_cost']}"
         note_extra = ("带 * 的航班/时刻取自同程（该航线每日一班）；" if route.get("single_flight")

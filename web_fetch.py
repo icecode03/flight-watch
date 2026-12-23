@@ -326,7 +326,7 @@ def main():
                 "tag": route.get("tag", ""),
                 "note": route.get("connect_note", ""),
                 "connect_cost": route.get("connect_cost", 0),
-                "surcharge": route.get("surcharge", 190),
+                "surcharge": route.get("surcharge", 200),
                 "single_flight": bool(route.get("single_flight")),
                 "below_price": below,
                 "stale": False,
@@ -343,6 +343,7 @@ def main():
     for h in history + new_history:
         series.setdefault((h["route"], h["date"]), {}).setdefault(h["ts"], []).append(h["price"])
     range_cut = (now_cn() - timedelta(days=cfg["rules"].get("lookback_days", 60))).isoformat(timespec="seconds")
+    yesterday = (now_cn() - timedelta(days=1)).date().isoformat()
     for r in out["routes"]:
         if r.get("stale"):
             continue
@@ -354,6 +355,9 @@ def main():
             if recent:
                 d["low60"] = min(recent)
                 d["high60"] = max(recent)
+            # 昨日价：取昨天最后一次快照的当日最低裸票价，用来算"较昨日"涨跌
+            yday_snaps = [(t, min(ps)) for t, ps in snaps.items() if t[:10] == yesterday]
+            d["yday"] = max(yday_snaps)[1] if yday_snaps else None
 
     out["health"] = {"ok": not failures, "failed": failures}
     out["runs"] = (prev_runs + [{"ts": ts, "ok": not failures, "failed": len(failures)}])[-24:]

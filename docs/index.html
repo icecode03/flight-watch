@@ -135,7 +135,7 @@ main{max-width:1080px;margin:0 auto;padding:12px 14px 0}
   font-size:12.5px;color:var(--sub)}
 .ghead b{font-size:16px;color:var(--ink);font-weight:750;letter-spacing:-.2px}
 .ghead .tag{font-size:11px;border:1px solid var(--line);border-radius:5px;padding:0 5px;background:var(--surface)}
-.ghead .right{margin-left:auto;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.ghead .right{margin-left:auto;display:flex;align-items:center;gap:8px;white-space:nowrap}
 .ghead .right em{font-style:normal;color:var(--good);font-weight:600}
 
 .row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 14px;
@@ -161,6 +161,7 @@ main{max-width:1080px;margin:0 auto;padding:12px 14px 0}
 .delta{font-size:11px;font-weight:600;white-space:nowrap}
 .delta.down{color:var(--good)}
 .delta.up{color:var(--warn)}
+.delta.same{color:var(--sub);font-weight:500}
 .countdown{font-size:12px;color:var(--sub);margin-top:6px}
 .countdown.soon{color:var(--warn);font-weight:600}
 .copy{width:26px;height:26px;border-radius:6px;display:inline-grid;place-items:center;color:var(--faint);flex:0 0 auto}
@@ -245,7 +246,7 @@ main{max-width:1080px;margin:0 auto;padding:12px 14px 0}
 .note{font-size:12.5px;color:var(--sub);margin:0 2px 8px}
 
 /* ---------- 提醒 ---------- */
-.alerts{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.alerts{margin:12px 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 .alerts h3{display:flex;align-items:center;gap:8px;margin:0;padding:11px 14px;font-size:13.5px;
   border-bottom:1px solid var(--line-soft)}
 .alerts h3 span{font-size:12px;color:var(--sub);font-weight:400}
@@ -266,6 +267,13 @@ main{max-width:1080px;margin:0 auto;padding:12px 14px 0}
 .alert .when{font-size:11px;color:var(--faint);white-space:nowrap}
 .alerts .more{display:block;width:100%;padding:10px;font-size:12.5px;color:var(--accent);
   border-top:1px solid var(--line-soft)}
+.alerts-open{display:block;width:100%;text-align:left;background:none;border:0;padding:0;cursor:pointer;color:inherit}
+.alerts-open:hover{background:var(--surface-2)}
+.alerts-head{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line-soft)}
+.alerts-head h3{margin:0;font-size:13.5px;border:0;padding:0}
+.alerts-head span{margin-left:auto;font-size:12px;color:var(--accent);font-weight:400;white-space:nowrap}
+.alerts-list .alert{border-bottom:1px solid var(--line-soft)}
+.alerts-list .alert:last-child{border-bottom:0}
 
 footer{color:var(--faint);font-size:11.5px;line-height:1.7;margin:16px 2px 0}
 .empty,.error{text-align:center;padding:40px 0;font-size:14px;color:var(--sub)}
@@ -468,6 +476,7 @@ const state = {
   msort: store.get('msort', {key: 'date', dir: 'asc'}),
   theme: store.get('theme', 'auto'),
   showAllAlerts: false,
+  alertsOpen: false,
   sheetKey: null,
 };
 const notified = new Set(store.get('notified', []));
@@ -553,6 +562,21 @@ function delta(trend) {
   const a = trend[trend.length - 2].p, b = trend[trend.length - 1].p;
   if (b === a) return null;
   return {diff: b - a, dir: b < a ? 'down' : 'up'};
+}
+
+/* 较昨日：今日最低裸票 vs 昨日最后一次快照价；涨/降/持平 */
+function ydelta(d) {
+  if (!d || d.yday == null) return null;
+  const diff = d.min - d.yday;
+  return {diff, dir: diff < 0 ? 'down' : diff > 0 ? 'up' : 'same'};
+}
+function ydeltaHtml(d, labeled) {
+  const dl = ydelta(d);
+  if (!dl) return '';
+  const label = labeled ? '较昨日 ' : '';
+  if (dl.dir === 'same') return `<span class="delta same">${label}持平</span>`;
+  const arrow = dl.dir === 'down' ? '↓' : '↑';
+  return `<span class="delta ${dl.dir} num" title="昨日 ¥${d.yday}">${label}${arrow}¥${Math.abs(dl.diff)}</span>`;
 }
 
 function lookback() { return (state.data && state.data.lookback_days) || 60; }
@@ -776,8 +800,7 @@ function renderRow(row, card, m) {
     + `<span class="src">${esc(o.name)}${o.transit ? '·中转' : ''}</span><b class="num">¥${o.price}</b></span>`
   ).join('');
   const trTag = d.transit_deal ? `<span class="tag-transit deal">中转特价 ¥${d.transit_min}</span>` : '';
-  const dl = delta(d.trend);
-  const dlHtml = dl ? `<span class="delta ${dl.dir} num">${dl.dir === 'down' ? '↓' : '↑'}¥${Math.abs(dl.diff)}</span>` : '';
+  const dlHtml = ydeltaHtml(d, true);
   const lowTag = isLowest(d) ? `<span class="tag60">近 ${lookback()} 天最低</span>` : '';
   const susTag = d.suspect ? '<span class="tag-suspect">两平台价差大</span>' : '';
   const hitTag = (state.target != null && row.total <= state.target) ? '<span class="tag-hit">达标</span>' : '';
@@ -856,7 +879,6 @@ function renderRoute(m, key) {
     const offers = d.offers.slice().sort((a, b) => a.price - b.price);
     const rows = offers.map(o => {
       const t = (o.dep || o.arr) ? `${esc(o.flightno)}${esc(o.star)} ${esc(o.dep)}→${esc(o.arr)}` : '时刻以平台为准';
-      const dl = delta(d.trend);
       const lowTag = isLowest(d) ? `<span class="tag60">近 ${lookback()} 天最低</span>` : '';
       const susTag = d.suspect ? '<span class="tag-suspect">两平台价差大</span>' : '';
       const isDeal = o.transit && d.transit_deal && o.price === d.transit_min;
@@ -865,14 +887,14 @@ function renderRoute(m, key) {
         <div class="l">
           <div class="t"><span class="name">${esc(o.name)}</span>
             ${o.discount ? `<span class="meta">${esc(o.discount)}</span>` : ''}${trTag}</div>
-          <div class="s"><span class="num">${t}</span>${dl ? `<span class="delta ${dl.dir} num">${dl.dir === 'down' ? '↓' : '↑'}¥${Math.abs(dl.diff)}</span>` : ''}${lowTag}${susTag}</div>
+          <div class="s"><span class="num">${t}</span>${lowTag}${susTag}</div>
         </div>
         <div class="r"><b class="num">${yen(o.price)}</b><small>含税约 ¥${o.total}</small></div>
       </button>`;
     }).join('');
     return `<section class="group">
       <div class="ghead"><b class="num">${esc(md(d.date))}</b><span class="tag">${esc(d.week)}</span>
-        <span class="right">${d.has_transit ? '直飞最低' : '最低'} <em class="num">¥${d.min}</em>${copyBtn(d.date)}${favBtn(d.date)}</span></div>
+        <span class="right">${d.has_transit ? '直飞最低' : '最低'} <em class="num">¥${d.min}</em>${ydeltaHtml(d, false)}${copyBtn(d.date)}${favBtn(d.date)}</span></div>
       ${rows}
     </section>`;
   }).join('');
@@ -882,24 +904,46 @@ function renderRoute(m, key) {
     <div class="list">${groups}</div>`;
 }
 
-function renderAlerts() {
-  const alerts = state.data.alerts || [];
-  if (!alerts.length) return '';
+function alertNames() {
   const names = {};
   (state.data.routes || []).forEach(r => { names[r.key] = shortName(r); });
-  const shown = state.showAllAlerts ? alerts : alerts.slice(0, 5);
-  const rows = shown.map(a => `<div class="alert k-${esc(a.kind)}">
+  return names;
+}
+function alertRow(a, names) {
+  return `<div class="alert k-${esc(a.kind)}">
     <span class="dot"></span>
     <div class="body">
       <b>${esc(names[a.route] || a.route)}</b> ${esc(md(a.date))}
       ${a.kind === 'gone' ? '' : `<span class="num">¥${a.price}</span> · `}${esc(a.desc)}
     </div>
     <span class="when num">${esc((a.ts || '').slice(5, 16).replace('T', ' '))}</span>
-  </div>`).join('');
-  const more = alerts.length > 5
-    ? `<button type="button" class="more" id="toggleAlerts">${state.showAllAlerts ? '收起' : '展开全部 ' + alerts.length + ' 条'}</button>`
-    : '';
-  return `<section class="alerts"><h3>最近提醒<span>共 ${alerts.length} 条</span></h3>${rows}${more}</section>`;
+  </div>`;
+}
+function renderAlerts() {
+  const alerts = state.data.alerts || [];
+  if (!alerts.length) return '';
+  const names = alertNames();
+  const hint = alerts.length > 1 ? `共 ${alerts.length} 条 · 点击查看全部` : '点击查看';
+  return `<section class="alerts">
+    <button type="button" class="alerts-open" data-alerts aria-label="查看全部消息提醒">
+      <div class="alerts-head"><h3>最新提醒</h3><span>${hint}</span></div>
+      ${alertRow(alerts[0], names)}
+    </button>
+  </section>`;
+}
+function openAlerts() {
+  const alerts = state.data.alerts || [];
+  const names = alertNames();
+  state.alertsOpen = true;
+  state.moreOpen = false;
+  state.sheetKey = null;
+  state.lastFocus = document.activeElement;
+  document.getElementById('sheetTitle').textContent = '消息提醒';
+  document.getElementById('sheetSub').textContent = `共 ${alerts.length} 条`;
+  document.getElementById('sheetBody').innerHTML = alerts.length
+    ? `<div class="alerts-list">${alerts.map(a => alertRow(a, names)).join('')}</div>`
+    : '<div class="empty">暂无提醒</div>';
+  showSheet();
 }
 
 function renderDealbar(m) {
@@ -923,8 +967,8 @@ function render() {
   }
   const m = buildModel(data);
   renderChrome();
-  app.innerHTML = renderBanners(data)
-    + (state.view === 'compare' ? renderCompare(m) : renderRoute(m, state.view)) + renderAlerts();
+  app.innerHTML = renderBanners(data) + renderAlerts()
+    + (state.view === 'compare' ? renderCompare(m) : renderRoute(m, state.view));
   renderDealbar(m);
   const notes = ['价格为定时快照，下单以平台实时价为准'];
   if (data.routes.some(r => r.single_flight)) notes.push('带 * 的航班时刻取自同程（该航线每日一班）');
@@ -1045,7 +1089,7 @@ function settingsHtml() {
   <div class="blk">
     <h4>数据口径</h4>
     <div class="kv"><span>裸票</span><b>平台当日最低票价</b></div>
-    <div class="kv"><span>机建 + 燃油</span><b>¥190（估算）</b></div>
+    <div class="kv"><span>机建 + 燃油</span><b>¥200（估算）</b></div>
     <div class="kv"><span>接驳</span><b>南宁 +¥100 动车，其余有人接</b></div>
     <div class="kv"><span>含税总价</span><b>裸票 + 机建燃油 + 接驳</b></div>
     <div class="kvnote">监控窗口 ${esc(md(win.begin || ''))}–${esc(md(win.end || ''))}；数据来自同程与携程的最低价日历，
@@ -1133,7 +1177,7 @@ function openSheet(key) {
   const otherDirect = directOffers[1];
   const threshold = route.below_price ?? data.below_price;
   const below = day.min <= threshold;
-  const dl = delta(day.trend);
+  const dl = ydelta(day);
 
   document.getElementById('sheetTitle').textContent = `${shortName(route)} · ${md(date)} ${day.week}`;
   document.getElementById('sheetSub').textContent = route.label + (route.tag ? ' · ' + route.tag : '');
@@ -1155,8 +1199,9 @@ function openSheet(key) {
 
   const hints = [];
   if (below) hints.push(`<div class="hint">低于目标价 ¥${threshold}</div>`);
-  if (dl && dl.dir === 'down') hints.push(`<div class="hint">较上次下降 ¥${Math.abs(dl.diff)}</div>`);
-  if (dl && dl.dir === 'up') hints.push(`<div class="hint warn">较上次上涨 ¥${Math.abs(dl.diff)}</div>`);
+  if (dl && dl.dir === 'down') hints.push(`<div class="hint">较昨日下降 ¥${Math.abs(dl.diff)}（昨日 ¥${day.yday}）</div>`);
+  if (dl && dl.dir === 'up') hints.push(`<div class="hint warn">较昨日上涨 ¥${Math.abs(dl.diff)}（昨日 ¥${day.yday}）</div>`);
+  if (dl && dl.dir === 'same') hints.push(`<div class="hint">较昨日持平（¥${day.yday}）</div>`);
   if (day.suspect) hints.push('<div class="hint warn">两个平台价差超过 35%，可能是不同航班或中转组合，下单前核对</div>');
   if (day.has_transit && day.transit_min != null && day.transit_min < day.min) {
     const save = day.min - day.transit_min;
@@ -1201,9 +1246,10 @@ function openSheet(key) {
 }
 
 function closeSheet() {
-  const wasOpen = state.sheetKey || state.moreOpen;
+  const wasOpen = state.sheetKey || state.moreOpen || state.alertsOpen;
   state.sheetKey = null;
   state.moreOpen = false;
+  state.alertsOpen = false;
   document.getElementById('backdrop').classList.remove('on');
   document.getElementById('sheet').classList.remove('on');
   document.body.classList.remove('lock');
@@ -1253,6 +1299,8 @@ document.getElementById('app').addEventListener('click', e => {
     render();
     return;
   }
+  const al = e.target.closest('[data-alerts]');
+  if (al) { openAlerts(); return; }
   const row = e.target.closest('[data-sheet]');
   if (row) { openSheet(row.dataset.sheet); return; }
   const jump = e.target.closest('a[data-date]');
@@ -1261,10 +1309,6 @@ document.getElementById('app').addEventListener('click', e => {
     const el = document.getElementById('d-' + jump.dataset.date);
     if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
     return;
-  }
-  if (e.target.id === 'toggleAlerts') {
-    state.showAllAlerts = !state.showAllAlerts;
-    render();
   }
 });
 document.getElementById('theme').addEventListener('click', cycleTheme);
@@ -1307,8 +1351,9 @@ document.getElementById('dealBtn').addEventListener('click', e => {
 document.getElementById('sheetClose').addEventListener('click', closeSheet);
 document.getElementById('backdrop').addEventListener('click', closeSheet);
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && (state.sheetKey || state.moreOpen)) { closeSheet(); return; }
-  if (state.sheetKey || state.moreOpen) return;
+  const sheetOpen = state.sheetKey || state.moreOpen || state.alertsOpen;
+  if (e.key === 'Escape' && sheetOpen) { closeSheet(); return; }
+  if (sheetOpen) return;
   if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
   if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
   const rows = [...document.querySelectorAll('#app .row[data-sheet]')]
