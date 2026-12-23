@@ -64,7 +64,9 @@
     "lookback_days": 60,
     "transit_gap_pct": 0.10,
     "transit_deal_pct": 0.25,
-    "max_direct_minutes": 360
+    "max_direct_minutes": 360,
+    "low_min_cover_days": 7,
+    "fee_as_of": "2026-12-23"
   },
   "push": {
     "wecom_webhook_env": "WECOM_WEBHOOK",

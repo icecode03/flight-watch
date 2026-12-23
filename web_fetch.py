@@ -10,6 +10,7 @@
 本地也可以直接跑：python web_fetch.py
 """
 
+import bisect
 import json
 import os
 import sys
@@ -82,11 +83,61 @@ def _classify_ctrip(window, ref_window, cfg):
             it["direct"] = True  # 没有可核对的直飞基准，暂按直飞处理
 
 
+def _ts_seconds(ts):
+    try:
+        return datetime.fromisoformat(ts).timestamp()
+    except (ValueError, TypeError):
+        return 0.0
+
+
+def _clean_direct_history(history, cfg):
+    """给历史记录补/校正 direct 标记。
+
+    同程条目视为直飞；携程条目与同一 (航线, 日期) 时间上最近的同程直飞价比较，
+    低出一截（transit_gap_pct）就判为中转。每次都重算，旧的误判会自我校正。
+    这样近 N 天区间、"新低"、买/等建议都只按直飞口径算。
+    """
+    gap = cfg["rules"].get("transit_gap_pct", 0.10)
+    tc = {}
+    for h in history:
+        if h["source"] == "tongcheng":
+            tc.setdefault((h["route"], h["date"]), []).append((h["ts"], h["price"]))
+    for k in tc:
+        tc[k].sort()
+    tc_ts = {k: [x[0] for x in v] for k, v in tc.items()}
+    for h in history:
+        if h["source"] == "tongcheng":
+            h["direct"] = True
+            continue
+        k = (h["route"], h["date"])
+        seq = tc.get(k)
+        if not seq:
+            h["direct"] = True  # 没有同程基准，无从核实，暂按直飞
+            continue
+        ts_list = tc_ts[k]
+        i = bisect.bisect_left(ts_list, h["ts"])
+        cand = []
+        if i < len(seq):
+            cand.append(seq[i])
+        if i > 0:
+            cand.append(seq[i - 1])
+        t = _ts_seconds(h["ts"])
+        ref = min(cand, key=lambda x: abs(_ts_seconds(x[0]) - t))[1]
+        h["direct"] = not (h["price"] < ref * (1 - gap))
+    return history
+
+
+def _cover_days(entries):
+    """某日期历史覆盖了多少个不同自然日。"""
+    return len({h["ts"][:10] for h in entries})
+
+
 def main():
     cfg = watch.load_config(BASE_DIR / "config.json")
     DOCS.mkdir(exist_ok=True)
     ts = now_cn().isoformat(timespec="seconds")
     history = [h for h in load_jsonl(DOCS / "history.jsonl") if h.get("price", 0) > 0]
+    history = _clean_direct_history(history, cfg)
     history_cut = (now_cn() - timedelta(days=180)).isoformat(timespec="seconds")
     alerts_log = json.loads((DOCS / "alerts.json").read_text(encoding="utf-8")) if (DOCS / "alerts.json").exists() else []
     # 0 价是接口空值，历史上误触发过假提醒，加载时清掉
@@ -100,7 +151,19 @@ def main():
     alerts_log = [a for a in alerts_log
                   if not (a["route"] in single and a["source"] == "ctrip"
                           and (a["route"], a["date"]) not in direct_pairs)]
-    alert_keys = {(a["route"], a["source"], a["date"], a["kind"], a["price"]) for a in alerts_log}
+    # 同一航线同一天同一类型只留最新一条（清掉历史上按平台重复的提醒）
+    seen_ak = set()
+    dedup_alerts = []
+    for a in alerts_log:
+        ak = (a["route"], a["date"], a["kind"])
+        if ak in seen_ak:
+            continue
+        seen_ak.add(ak)
+        dedup_alerts.append(a)
+    alerts_log = dedup_alerts
+    # 提醒去重：按 航线+日期+类型 聚合，同一航线同一天同一类型只发一条
+    #（避免两个平台各发一遍、"新低"随价格反复触发）
+    alert_keys = {(a["route"], a["date"], a["kind"]) for a in alerts_log}
 
     prev_routes = {}
     prev_push = {}
@@ -120,6 +183,8 @@ def main():
         "window": cfg["monitor_window"],
         "below_price": cfg["rules"]["below_price"],
         "lookback_days": cfg["rules"].get("lookback_days", 60),
+        "low_min_cover_days": cfg["rules"].get("low_min_cover_days", 7),
+        "fee_as_of": cfg["rules"].get("fee_as_of"),
         "routes": [],
         "alerts": [],
         "health": {"ok": True, "failed": []},
@@ -191,7 +256,8 @@ def main():
         # ---- 历史与提醒比较（只看监控窗口内的日期）----
         win = cfg["monitor_window"]
         for source, window in latest.items():
-            prev_entries = [h for h in history if h["route"] == key and h["source"] == source]
+            prev_entries = [h for h in history
+                            if h["route"] == key and h["source"] == source and h.get("direct", True)]
             prev_ts = max((h["ts"] for h in prev_entries), default=None)
             prev = {h["date"]: h["price"] for h in prev_entries if h["ts"] == prev_ts}
             baseline = prev is None or not prev_entries
@@ -206,7 +272,7 @@ def main():
                 p = it["price"]
                 if not baseline:
                     if p <= below:
-                        k = (key, source, d, "target", p)
+                        k = (key, d, "target")
                         if k not in alert_keys:
                             alert_keys.add(k)
                             new_alerts.append({"ts": ts, "route": key, "source": source, "date": d,
@@ -215,7 +281,7 @@ def main():
                     drop_min = cfg["rules"].get("drop_min", 0)
                     if d in prev and prev[d] > p and p <= prev[d] * (1 - cfg["rules"]["drop_pct"]) \
                             and (prev[d] - p) >= drop_min:
-                        k = (key, source, d, "drop", p)
+                        k = (key, d, "drop")
                         if k not in alert_keys:
                             alert_keys.add(k)
                             new_alerts.append({"ts": ts, "route": key, "source": source, "date": d,
@@ -224,17 +290,18 @@ def main():
                     rise_min = cfg["rules"].get("rise_min", 0)
                     if rise_pct and d in prev and p >= prev[d] * (1 + rise_pct) \
                             and (p - prev[d]) >= rise_min:
-                        k = (key, source, d, "rise", p)
+                        k = (key, d, "rise")
                         if k not in alert_keys:
                             alert_keys.add(k)
                             new_alerts.append({"ts": ts, "route": key, "source": source, "date": d,
                                                "kind": "rise", "price": p,
                                                "desc": f"较上次上涨 ¥{p - prev[d]}（原 ¥{prev[d]}）"})
-                    low_rows = [h["price"] for h in prev_entries
-                                if h["date"] == d and h["ts"] >= history_cut]
-                    if len(set(h["ts"] for h in prev_entries if h["date"] == d)) >= 3 \
+                    d_entries = [h for h in prev_entries
+                                 if h["date"] == d and h["ts"] >= history_cut]
+                    low_rows = [h["price"] for h in d_entries]
+                    if _cover_days(d_entries) >= cfg["rules"].get("low_min_cover_days", 7) \
                             and low_rows and p < min(low_rows):
-                        k = (key, source, d, "low", p)
+                        k = (key, d, "low")
                         if k not in alert_keys:
                             alert_keys.add(k)
                             new_alerts.append({"ts": ts, "route": key, "source": source, "date": d,
@@ -247,7 +314,7 @@ def main():
                         continue
                     if not (win["begin"] <= d <= win["end"]):
                         continue
-                    k = (key, source, d, "gone", 0)
+                    k = (key, d, "gone")
                     if k not in alert_keys:
                         alert_keys.add(k)
                         new_alerts.append({"ts": ts, "route": key, "source": source, "date": d,
@@ -317,7 +384,7 @@ def main():
                 if not it.get("direct", True):
                     continue  # 中转价不进历史，避免污染走势与近 60 天区间
                 new_history.append({"ts": ts, "route": key, "source": source,
-                                    "date": d, "price": it["price"]})
+                                    "date": d, "price": it["price"], "direct": True})
 
         if days:
             out["routes"].append({
@@ -338,10 +405,13 @@ def main():
             out["routes"].append(stale)
             print(f"[{route['label']}] 本次没有数据，沿用上次结果并标记为过期")
 
-    # ---- 价格走势与近 N 天区间：每个日期按快照取当日最低裸票价（跨平台取低） ----
+    # ---- 价格走势与近 N 天区间：每个日期按快照取当日最低裸票价（只算直飞） ----
     series = {}
-    for h in history + new_history:
+    direct_all = [h for h in history + new_history if h.get("direct", True)]
+    for h in direct_all:
         series.setdefault((h["route"], h["date"]), {}).setdefault(h["ts"], []).append(h["price"])
+    all_ts = [h["ts"] for h in direct_all]
+    out["data_start"] = min(all_ts)[:10] if all_ts else None
     range_cut = (now_cn() - timedelta(days=cfg["rules"].get("lookback_days", 60))).isoformat(timespec="seconds")
     yesterday = (now_cn() - timedelta(days=1)).date().isoformat()
     for r in out["routes"]:
@@ -355,12 +425,15 @@ def main():
             if recent:
                 d["low60"] = min(recent)
                 d["high60"] = max(recent)
+            # 该日期历史覆盖天数：不足 7 天时，页面不点亮"近 N 天最低/新低"
+            d["cover_days"] = len({t[:10] for t in snaps})
             # 昨日价：取昨天最后一次快照的当日最低裸票价，用来算"较昨日"涨跌
             yday_snaps = [(t, min(ps)) for t, ps in snaps.items() if t[:10] == yesterday]
             d["yday"] = max(yday_snaps)[1] if yday_snaps else None
 
     out["health"] = {"ok": not failures, "failed": failures}
     out["runs"] = (prev_runs + [{"ts": ts, "ok": not failures, "failed": len(failures)}])[-24:]
+    out["push_configured"] = bool(os.environ.get("PUSHPLUS_TOKEN", "").strip())
 
     # ---- 落盘 ----
     out["alerts"] = (new_alerts[::-1] + alerts_log)[:30]
@@ -380,7 +453,7 @@ def main():
     if token:
         now = now_cn()
         today = now.date().isoformat()
-        short = {"HGH-YLX": "玉林", "HGH-NNG": "南宁", "HGH-ZHA": "湛江"}
+        short = {"HGH-YLX": "玉林", "HGH-NNG": "南宁", "HGH-ZHA": "湛江", "HGH-HAK": "海口"}
         route_names = {r["key"]: short.get(r["key"], r["label"]) for r in out["routes"]}
         quiet = cfg.get("quiet_hours") or []
         in_quiet = len(quiet) == 2 and (now.hour >= quiet[0] or now.hour < quiet[1])
@@ -411,6 +484,8 @@ def main():
             try:
                 print("PushPlus:", watch.push_pushplus(token, title, text))
                 out["push_state"]["last_daily"] = today
+                out["push_state"]["last_push"] = ts
+                out["push_state"]["last_push_title"] = title
                 save_json(DOCS / "data.json", out)
             except Exception as e:  # noqa: BLE001
                 print("PushPlus 推送失败:", e)

@@ -183,7 +183,7 @@ class WebFetchFlow(unittest.TestCase):
         self.mode["drop_dates"] = {"2027-01-30"}
         _, alerts = self.run_once()
         gone = [a for a in alerts if a["kind"] == "gone" and a["date"] == "2027-01-30"]
-        self.assertEqual(len(gone), 2, "同程和携程各报一次")
+        self.assertEqual(len(gone), 1, "同一航线同一天只报一次（按航线+日期聚合）")
 
     def test_trend_points(self):
         self.run_once()
@@ -341,6 +341,29 @@ class DirectTransit(unittest.TestCase):
         win = {"2027-01-24": {"price": 895, "direct": True}}
         web_fetch._classify_ctrip(win, {}, {"rules": self.RULES})
         self.assertTrue(win["2027-01-24"]["direct"], "无基准时暂按直飞")
+
+    def test_history_clean_uses_nearest_tongcheng(self):
+        """携程条目所在快照没有同程时，用时间最近的同程价判定（否则会漏判成直飞）。"""
+        hist = [
+            {"route": "HGH-NNG", "date": "2027-01-23", "source": "tongcheng",
+             "ts": "2026-12-01T10:00:00", "price": 860},
+            {"route": "HGH-NNG", "date": "2027-01-23", "source": "ctrip",
+             "ts": "2026-12-01T10:30:00", "price": 730},  # 无同 ts 同程，但比最近同程便宜 15%
+        ]
+        web_fetch._clean_direct_history(hist, {"rules": self.RULES})
+        self.assertTrue(hist[0]["direct"])
+        self.assertFalse(hist[1]["direct"], "比最近同程便宜一截应判中转")
+
+    def test_history_clean_marks_tongcheng_direct(self):
+        hist = [{"route": "HGH-NNG", "date": "2027-01-23", "source": "tongcheng",
+                 "ts": "2026-12-01T10:00:00", "price": 860}]
+        web_fetch._clean_direct_history(hist, {"rules": self.RULES})
+        self.assertTrue(hist[0]["direct"])
+
+    def test_cover_days_counts_distinct_days(self):
+        es = [{"ts": "2026-12-01T10:00:00"}, {"ts": "2026-12-01T18:00:00"},
+              {"ts": "2026-12-03T10:00:00"}]
+        self.assertEqual(web_fetch._cover_days(es), 2)
 
 
 if __name__ == "__main__":

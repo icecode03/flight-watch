@@ -447,6 +447,21 @@ const PLATFORM = {
   tongcheng: {name: '同程', url: 'https://www.ly.com/flights/'},
   ctrip: {name: '携程', url: 'https://flights.ctrip.com/'},
 };
+const CITY = {HGH: '杭州', YLX: '玉林', NNG: '南宁', ZHA: '湛江', HAK: '海口'};
+/* 购买深链：直接跳到该航线该日期的搜索结果页，而不是平台首页 */
+function platformUrl(source, route, date) {
+  const [from, to] = ((route && route.key) || '').split('-');
+  if (!from || !to || !date) return (PLATFORM[source] || {}).url || '#';
+  if (source === 'ctrip') {
+    return `https://flights.ctrip.com/online/list/oneway-${from.toLowerCase()}-${to.toLowerCase()}?depdate=${date}`;
+  }
+  if (source === 'tongcheng') {
+    const fc = CITY[from] || from, tc = CITY[to] || to;
+    return `https://www.ly.com/flights/itinerary/oneway/${from}-${to}?date=${date}`
+      + `&from=${encodeURIComponent(fc)}&to=${encodeURIComponent(tc)}&fromairport=&toairport=&p=&childticket=0,0`;
+  }
+  return (PLATFORM[source] || {}).url || '#';
+}
 const SHORT = {YLX: '玉林直飞', NNG: '南宁', ZHA: '湛江'};
 const KIND = {target: '低于目标价', drop: '较上次降价', low: '近段新低', rise: '较上次涨价', gone: '航班消失'};
 const FILTERS = [
@@ -580,7 +595,10 @@ function ydeltaHtml(d, labeled) {
 }
 
 function lookback() { return (state.data && state.data.lookback_days) || 60; }
-function isLowest(day) { return day.low60 != null && day.min <= day.low60; }
+function lowCover() { return (state.data && state.data.low_min_cover_days) || 7; }
+function isLowest(day) {
+  return day.low60 != null && day.min <= day.low60 && (day.cover_days || 0) >= lowCover();
+}
 
 const COPY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>';
 function copyBtn(date) {
@@ -1082,6 +1100,17 @@ function settingsHtml() {
       同一价格只通知一次。关掉页面就不通知（要全天候提醒得配服务器推送）。</div>
   </div>
   <div class="blk">
+    <h4>微信推送（PushPlus）</h4>
+    <div class="kv"><span>状态</span><b>${d.push_configured ? '已配置' : '未配置'}</b></div>
+    <div class="kv"><span>上次推送</span><b class="num">${d.push_state && d.push_state.last_push
+      ? esc(d.push_state.last_push.slice(5, 16).replace('T', ' '))
+        + (d.push_state.last_push_title ? ' · ' + esc(d.push_state.last_push_title) : '')
+      : '暂无'}</b></div>
+    <div class="kvnote">${d.push_configured
+      ? '达标 / 降价 / 新低会推微信；免打扰时段只推摘要。'
+      : '还没配：到 GitHub 仓库 Settings → Secrets and variables → Actions 添加 PUSHPLUS_TOKEN（PushPlus 的 token），下次抓取就生效。'}</div>
+  </div>
+  <div class="blk">
     <h4>导出</h4>
     <button type="button" class="btnwide" id="exportCsv">导出 CSV（窗口内全部价格）</button>
     <div class="kvnote">含日期、航线、平台、裸票、含税、接驳、航班时刻、近 ${lookback()} 天高低，可用 Excel 打开。</div>
@@ -1089,11 +1118,13 @@ function settingsHtml() {
   <div class="blk">
     <h4>数据口径</h4>
     <div class="kv"><span>裸票</span><b>平台当日最低票价</b></div>
-    <div class="kv"><span>机建 + 燃油</span><b>¥200（估算）</b></div>
-    <div class="kv"><span>接驳</span><b>南宁 +¥100 动车，其余有人接</b></div>
+    <div class="kv"><span>机建 + 燃油</span><b>¥200（估算${d.fee_as_of ? '，口径 ' + esc(d.fee_as_of) : ''}）</b></div>
+    <div class="kv"><span>数据起始</span><b class="num">${esc(d.data_start || '—')}</b></div>
+    <div class="kv"><span>接驳</span><b>仅南宁线 +¥100 动车；其余航线无接驳</b></div>
     <div class="kv"><span>含税总价</span><b>裸票 + 机建燃油 + 接驳</b></div>
     <div class="kvnote">监控窗口 ${esc(md(win.begin || ''))}–${esc(md(win.end || ''))}；数据来自同程与携程的最低价日历，
-      每约 30 分钟抓一次，是快照不是实时价。携程不返回航班号和时刻，备选线的携程行显示「时刻以平台为准」。</div>
+      每约 20 分钟抓一次，是快照不是实时价。携程不返回航班号和时刻，携程行显示「时刻以平台为准」。
+      区间与「新低」只按直飞口径统计。</div>
   </div>
   <div class="blk">
     <h4>数据源健康（最近 ${(d.runs || []).length} 次抓取）</h4>
@@ -1186,7 +1217,7 @@ function openSheet(key) {
     const info = (o.dep || o.arr)
       ? `${esc(o.flightno)}${esc(o.star)} ${esc(o.dep)}→${esc(o.arr)}${o.discount ? ' · ' + esc(o.discount) : ''}`
       : (o.discount ? esc(o.discount) : '时刻以平台为准');
-    const url = (PLATFORM[o.source] || {}).url || '#';
+    const url = platformUrl(o.source, route, date);
     const isDeal = o.transit && day.transit_deal && o.price === day.transit_min;
     const tr = o.transit ? `<span class="tag-transit${isDeal ? ' deal' : ''}">中转${isDeal ? '特价' : ''}</span>` : '';
     return `<div class="platrow${o.price === day.min && !o.transit ? ' best' : ''}${o.transit ? ' transit' : ''}">
@@ -1210,7 +1241,7 @@ function openSheet(key) {
       : `<div class="hint warn">另有中转 ¥${day.transit_min}（比直飞省 ¥${save}），默认不计入</div>`);
   }
 
-  const recoUrl = (PLATFORM[cheapest.source] || {}).url || '#';
+  const recoUrl = platformUrl(cheapest.source, route, date);
   const reco = `<div class="reco">
     <div class="l">
       <div class="k">最便宜的直飞</div>
