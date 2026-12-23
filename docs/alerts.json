@@ -1,5 +1,14 @@
 [
  {
+  "ts": "2026-12-23T13:20:23",
+  "route": "HGH-ZHA",
+  "source": "tongcheng",
+  "date": "2027-01-23",
+  "kind": "drop",
+  "price": 820,
+  "desc": "较上次下降 ¥330（原 ¥1150）"
+ },
+ {
   "ts": "2026-12-23T09:50:18",
   "route": "HGH-ZHA",
   "source": "tongcheng",
