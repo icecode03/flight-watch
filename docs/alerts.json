@@ -1,5 +1,14 @@
 [
  {
+  "ts": "2026-12-24T11:20:15",
+  "route": "HGH-NNG",
+  "source": "ctrip",
+  "date": "2027-01-31",
+  "kind": "gone",
+  "price": 0,
+  "desc": "该日期已查不到航班（可能售罄或调整）"
+ },
+ {
   "ts": "2026-12-24T03:50:18",
   "route": "HGH-HAK",
   "source": "ctrip",
