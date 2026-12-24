@@ -430,6 +430,12 @@ def main():
             # 昨日价：取昨天最后一次快照的当日最低裸票价，用来算"较昨日"涨跌
             yday_snaps = [(t, min(ps)) for t, ps in snaps.items() if t[:10] == yesterday]
             d["yday"] = max(yday_snaps)[1] if yday_snaps else None
+            # 昨日最低：昨天所有快照里的当日最低裸票价（直飞），供"今日价 vs 昨日最低"对比
+            d["yday_low"] = min(v for _, v in yday_snaps) if yday_snaps else None
+            # 近 7 天最低：最近 7 天监控里的当日最低裸票价（直飞）
+            week_cut = (now_cn() - timedelta(days=7)).isoformat(timespec="seconds")
+            week_ps = [min(ps) for t, ps in snaps.items() if t >= week_cut]
+            d["week_low"] = min(week_ps) if week_ps else None
 
     out["health"] = {"ok": not failures, "failed": failures}
     out["runs"] = (prev_runs + [{"ts": ts, "ok": not failures, "failed": len(failures)}])[-24:]

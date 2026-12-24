@@ -130,13 +130,15 @@ main{max-width:1080px;margin:0 auto;padding:12px 14px 0}
 .list{margin-top:12px;display:flex;flex-direction:column;gap:12px}
 .group{position:relative;background:var(--surface);border:1px solid var(--line);
   border-radius:var(--radius);overflow:clip}
-.ghead{position:sticky;top:var(--sticky-h);z-index:5;display:flex;align-items:center;gap:8px;
+.ghead{position:sticky;top:var(--sticky-h);z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
   padding:10px 14px;background:var(--band);border-bottom:1px solid var(--line);
   font-size:12.5px;color:var(--sub)}
 .ghead b{font-size:16px;color:var(--ink);font-weight:750;letter-spacing:-.2px}
 .ghead .tag{font-size:11px;border:1px solid var(--line);border-radius:5px;padding:0 5px;background:var(--surface)}
 .ghead .right{margin-left:auto;display:flex;align-items:center;gap:8px;white-space:nowrap}
 .ghead .right em{font-style:normal;color:var(--good);font-weight:600}
+.reflows{font-size:11px;color:var(--faint);margin-top:3px;line-height:1.5}
+.ghead .reflows{flex:0 0 100%}
 
 .row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 14px;
   border-bottom:1px solid var(--line-soft);min-height:62px}
@@ -594,6 +596,14 @@ function ydeltaHtml(d, labeled) {
   return `<span class="delta ${dl.dir} num" title="昨日 ¥${d.yday}">${label}${arrow}¥${Math.abs(dl.diff)}</span>`;
 }
 
+// 今日价旁的参考低价：昨日最低 + 近 7 天最低（直飞口径）
+function refLowsHtml(d) {
+  const parts = [];
+  if (d.yday_low != null) parts.push(`昨日最低 ¥${d.yday_low}`);
+  if (d.week_low != null) parts.push(`近7天最低 ¥${d.week_low}`);
+  return parts.length ? `<div class="reflows">${parts.join(' · ')}</div>` : '';
+}
+
 function lookback() { return (state.data && state.data.lookback_days) || 60; }
 function lowCover() { return (state.data && state.data.low_min_cover_days) || 7; }
 function isLowest(day) {
@@ -829,6 +839,7 @@ function renderRow(row, card, m) {
       <div class="t"><span class="name">${esc(shortName(r))}</span>
         ${r.tag ? `<span class="meta">${esc(r.tag)}</span>` : ''}${staleTag}</div>
       <div class="s">${plats}${trTag}${dlHtml}${lowTag}${susTag}${hitTag}</div>
+      ${refLowsHtml(d)}
     </div>
     <div class="r"><b class="num">${yen(row.total)}</b><small>${esc(sub)}</small></div>
   </button>`;
@@ -912,7 +923,7 @@ function renderRoute(m, key) {
     }).join('');
     return `<section class="group">
       <div class="ghead"><b class="num">${esc(md(d.date))}</b><span class="tag">${esc(d.week)}</span>
-        <span class="right">${d.has_transit ? '直飞最低' : '最低'} <em class="num">¥${d.min}</em>${ydeltaHtml(d, false)}${copyBtn(d.date)}${favBtn(d.date)}</span></div>
+        <span class="right">${d.has_transit ? '直飞最低' : '最低'} <em class="num">¥${d.min}</em>${ydeltaHtml(d, false)}${copyBtn(d.date)}${favBtn(d.date)}</span>${refLowsHtml(d)}</div>
       ${rows}
     </section>`;
   }).join('');
