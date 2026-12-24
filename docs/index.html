@@ -41,9 +41,11 @@ a{color:inherit}
 .brand b{font-size:19px;letter-spacing:.2px;white-space:nowrap}
 .brand-sep{width:1px;height:13px;background:#2e2e2e;flex:0 0 auto}
 .brand-sub{font-size:12.5px;color:#777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.seg{display:flex;gap:2px;padding:4px;background:#181818;border:1px solid #252525;border-radius:999px;flex:0 0 auto}
-.seg button{padding:9px 15px;border-radius:999px;font-size:13px;font-weight:500;color:#8a8a8a;white-space:nowrap}
-.seg button[aria-selected="true"]{background:var(--accent);color:var(--on-accent);font-weight:700}
+.seg{position:relative;display:flex;gap:2px;padding:4px;background:#181818;border:1px solid #252525;border-radius:999px;flex:0 0 auto}
+.seg button{position:relative;z-index:1;padding:9px 15px;border-radius:999px;font-size:13px;font-weight:500;color:#8a8a8a;white-space:nowrap;transition:color .22s ease}
+.seg button[aria-selected="true"]{color:var(--on-accent);font-weight:700}
+.seg-ind{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:999px;background:var(--accent);z-index:0;pointer-events:none;opacity:0;
+  transition:left .26s cubic-bezier(.22,.61,.36,1),width .26s cubic-bezier(.22,.61,.36,1),opacity .2s}
 .topbar-r{display:flex;align-items:center;gap:14px;flex:0 0 auto}
 .stamp{font-size:12px;color:#666;white-space:nowrap}
 .iconbtn{position:relative;width:34px;height:34px;border-radius:10px;background:#191919;border:1px solid #242424;display:grid;place-items:center;transition:background .15s}
@@ -413,9 +415,12 @@ main{max-width:1440px;margin:0 auto;padding:28px 40px 26px;display:flex;flex-dir
   .actions{flex-wrap:wrap}
   .btn-ghost{flex:1}
 }
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#app.view-enter{animation:viewIn .26s cubic-bezier(.22,.61,.36,1)}
 @media (prefers-reduced-motion:reduce){
-  .sheet,.scrim,.sw,.sw i{transition:none}
+  .sheet,.scrim,.sw,.sw i,.seg button,.seg-ind{transition:none}
   .skeleton{animation:none}
+  #app.view-enter{animation:none}
 }
 </style>
 </head>
@@ -613,14 +618,16 @@ function ydeltaTag(d, labeled) {
   const arrow = dl.dir === 'down' ? '↓' : '↑';
   return `<span class="tg ${dl.dir} num" title="昨日 ¥${d.yday}">${label}${arrow}¥${Math.abs(dl.diff)}</span>`;
 }
-function refLowsText(d) {
+/* 参考低价换算成含税口径，和页面上的"含税总价"同单位，避免裸票/含税并排误导 */
+function refLowsText(d, route) {
+  const add = route ? (route.surcharge || 0) + (route.connect_cost || 0) : 0;
   const parts = [];
-  if (d.yday_low != null) parts.push(`昨日最低 ¥${d.yday_low}`);
-  if (d.week_low != null) parts.push(`近7天最低 ¥${d.week_low}`);
+  if (d.yday_low != null) parts.push(`昨日最低 ${yen(d.yday_low + add)}`);
+  if (d.week_low != null) parts.push(`近7天最低 ${yen(d.week_low + add)}`);
   return parts.join(' · ');
 }
-function refLowsHtml(d, cls) {
-  const t = refLowsText(d);
+function refLowsHtml(d, cls, route) {
+  const t = refLowsText(d, route);
   return t ? `<span class="${cls || 'mref'}">${t}</span>` : '';
 }
 function isLowest(day) {
@@ -727,9 +734,26 @@ function renderChrome(m) {
   const items = [{id: 'compare', name: '对比'}].concat(
     (data.routes || []).map(r => ({id: r.key, name: shortName(r)})));
   if (!items.some(i => i.id === state.view)) state.view = 'compare';
-  document.getElementById('seg').innerHTML = items.map(i =>
-    `<button type="button" role="tab" data-view="${esc(i.id)}" aria-selected="${i.id === state.view}">${esc(i.name)}</button>`
-  ).join('');
+  const seg = document.getElementById('seg');
+  const ids = items.map(i => i.id).join('|');
+  const rebuilt = seg.dataset.ids !== ids;
+  if (rebuilt) {
+    seg.innerHTML = '<span class="seg-ind" aria-hidden="true"></span>' + items.map(i =>
+      `<button type="button" role="tab" data-view="${esc(i.id)}" aria-selected="false">${esc(i.name)}</button>`
+    ).join('');
+    seg.dataset.ids = ids;
+  }
+  seg.querySelectorAll('button[data-view]').forEach(b => {
+    b.setAttribute('aria-selected', String(b.dataset.view === state.view));
+  });
+  if (rebuilt) {
+    const ind = seg.querySelector('.seg-ind');
+    if (ind) ind.style.transition = 'none';
+    positionSegInd(seg);
+    requestAnimationFrame(() => { const i2 = seg.querySelector('.seg-ind'); if (i2) i2.style.transition = ''; });
+  } else {
+    positionSegInd(seg);
+  }
   if (state.filter === 'fav' && !state.favs.length) state.filter = 'all';
   if (state.filter === 'hit' && state.target == null) state.filter = 'all';
   const ts = (data.generated_at || '').replace('T', ' ').slice(5, 16);
@@ -738,6 +762,16 @@ function renderChrome(m) {
   const badge = document.getElementById('bellBadge');
   badge.hidden = !n;
   badge.textContent = n > 99 ? '99+' : String(n);
+}
+function positionSegInd(seg) {
+  seg = seg || document.getElementById('seg');
+  const ind = seg.querySelector('.seg-ind');
+  if (!ind) return;
+  const active = seg.querySelector('button[aria-selected="true"]');
+  if (!active || !active.offsetWidth) { ind.style.opacity = '0'; return; }
+  ind.style.opacity = '1';
+  ind.style.left = active.offsetLeft + 'px';
+  ind.style.width = active.offsetWidth + 'px';
 }
 
 /* ===== 横幅 / 提醒条 ===== */
@@ -804,7 +838,7 @@ function overviewCard(r, primary) {
         o && (o.dep || o.arr) ? ` · ${esc(o.flightno || '')} ${esc(o.dep || '')}→${esc(o.arr || '')}` : ''}${
         cd ? ' · ' + esc(cd) : ''}</div>
       <div class="ov-tags">${dayTags(best, {threshold: state.target})}</div>
-      ${refLowsHtml(best, 'mref')}
+      ${refLowsHtml(best, 'mref', r)}
     </div>`;
   }
   return `<div class="ov">
@@ -843,7 +877,7 @@ function renderCompare(m) {
         <span class="col"><span>含税总价</span><span>裸票 ${yen(best.min)}</span></span></div>
       <div class="ov-note">${esc(md(best.date))} ${esc(best.week)}${o ? ' · ' + esc(o.name) : ''}</div>
       <div class="ov-tags">${dayTags(best, {threshold: state.target})}</div>
-      ${refLowsHtml(best, 'mref')}
+      ${refLowsHtml(best, 'mref', primary)}
     </div>`;
   })() : '';
 
@@ -900,7 +934,7 @@ function renderCompare(m) {
         <span class="mprice num ${isLow ? 'low' : (isRowBest ? 'best' : '')}">${yen(d.total_min)}</span>
         <span class="msub ${isLow ? 'low' : ''}">${esc(bestPlatformLabel(d))}</span>
         <span class="mtags">${dayTags(d, {threshold: state.target})}</span>
-        ${refLowsHtml(d, 'mref')}
+        ${refLowsHtml(d, 'mref', r)}
       </button>`;
     }).join('');
     return `<div class="mrow">
@@ -928,7 +962,7 @@ function renderCompare(m) {
         <span class="lrow-l"><span class="ln">${esc(shortName(r))}</span>
           <span class="ls">${esc(sub)}</span>
           <span class="mtags">${dayTags(d, {threshold: state.target})}</span>
-          ${refLowsHtml(d, 'lrow-ref')}</span>
+          ${refLowsHtml(d, 'lrow-ref', r)}</span>
         <span class="lrow-r"><b class="num ${isLow ? 'low' : (isRowBest ? 'best' : '')}">${yen(d.total_min)}</b><span>含税</span></span>
       </button>`;
     }).join('');
@@ -1005,7 +1039,7 @@ function renderRoute(m, key) {
       <div class="platforms">${boxes}</div>
       <div class="fcard-tags">${dayTags(d, {threshold: state.target})}</div>
       <div class="fcard-foot">${foot}${transitNote}</div>
-      ${refLowsHtml(d, 'fcard-ref')}
+      ${refLowsHtml(d, 'fcard-ref', r)}
     </button>`;
   }).join('');
 
@@ -1086,7 +1120,7 @@ function renderDealbar(m) {
     `${yen(top.day.total_min)} · ${md(top.day.date)} ${top.day.week} · ${shortName(top.route)}`;
   document.getElementById('dealBtn').dataset.open = `${top.route.key}|${top.day.date}`;
 }
-function render() {
+function render(animate) {
   const data = state.data;
   const app = document.getElementById('app');
   if (!data || !data.routes || !data.routes.length) {
@@ -1099,6 +1133,11 @@ function render() {
   renderChrome(m);
   app.innerHTML = renderBanners(data) + renderAlertBar()
     + (state.view === 'compare' ? renderCompare(m) : renderRoute(m, state.view));
+  if (animate) {
+    app.classList.remove('view-enter');
+    void app.offsetWidth;
+    app.classList.add('view-enter');
+  }
   renderDealbar(m);
 }
 
@@ -1230,7 +1269,7 @@ function openDay(routeKey, date) {
   if (dl && dl.dir === 'down') hints.push(`<div class="hint">较昨日下降 ¥${Math.abs(dl.diff)}（昨日 ¥${day.yday}）</div>`);
   if (dl && dl.dir === 'up') hints.push(`<div class="hint warn">较昨日上涨 ¥${Math.abs(dl.diff)}（昨日 ¥${day.yday}）</div>`);
   if (dl && dl.dir === 'same') hints.push(`<div class="hint">较昨日持平（¥${day.yday}）</div>`);
-  const refText = refLowsText(day);
+  const refText = refLowsText(day, route);
   if (refText) hints.push(`<div class="hint">${esc(refText)}</div>`);
   if (day.suspect) hints.push('<div class="hint warn">两个平台价差超过 35%，可能是不同航班或中转组合，下单前核对</div>');
   if (day.has_transit && day.transit_min != null && day.transit_min < day.min) {
@@ -1417,8 +1456,13 @@ function exportCsv() {
 /* ===== 事件 ===== */
 document.addEventListener('click', e => {
   const tab = e.target.closest('[data-view]');
-  if (tab) { state.view = tab.dataset.view; store.set('view', state.view); closeSheet(); render();
-    window.scrollTo({top: 0, behavior: 'smooth'}); return; }
+  if (tab) {
+    const same = tab.dataset.view === state.view;
+    state.view = tab.dataset.view; store.set('view', state.view); closeSheet();
+    render(!same);
+    if (!same) window.scrollTo({top: 0, behavior: 'smooth'});
+    return;
+  }
 
   const open = e.target.closest('[data-open]');
   if (open) { const p = open.dataset.open.split('|'); openDay(p[0], p[1]); return; }
@@ -1502,6 +1546,8 @@ document.addEventListener('keydown', e => {
 });
 window.addEventListener('online', () => { if (state.data) render(); });
 window.addEventListener('offline', () => { if (state.data) render(); });
+window.addEventListener('resize', () => positionSegInd());
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => positionSegInd());
 
 /* ===== 浏览器本地通知 ===== */
 function notifySupported() { return 'Notification' in window; }
