@@ -61,10 +61,24 @@ a{text-decoration:none;color:inherit}
 .skeleton + .skeleton{margin-top:14px}
 @keyframes sk{to{background-position:-200% 0}}
 @keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeOut{from{opacity:1}to{opacity:0}}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes sheetIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes sheetOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(14px)}}
+@keyframes barGrow{from{transform:scaleY(.15);opacity:.4}to{transform:none;opacity:1}}
+@keyframes barGrowX{from{transform:scaleX(0)}to{transform:none}}
+/* 浮层进出场：打开时淡入 + 卡片上浮，关闭时反向收起 */
+#view-detail.active.enter{animation:fadeIn .2s ease}
+#view-detail.active.closing{animation:fadeOut .16s ease forwards}
+#view-detail.closing .detail-card{animation:sheetOut .16s ease forwards}
 .view-enter{animation:viewIn .26s cubic-bezier(.22,.61,.36,1)}
 .toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,10px);background:rgba(23,46,43,.92);color:#fff;font-size:12.5px;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80;white-space:nowrap;max-width:90vw}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--ink-3);line-height:1.6}
+/* 按压反馈 */
+.pill:active,.pill-btn:active,.btn-go:active,.btn-main:active,.tb-btn:active,.star:active,.orow:active{transform:scale(.95)}
+.fcard:active,.mx-cell.clickable:active{transform:scale(.985)}
 
 /* ================= 手机端看板 ================= */
 #mobile{min-height:100vh}
@@ -104,7 +118,8 @@ a{text-decoration:none;color:inherit}
 .alert .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .alert .body b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .alert .body span{font-size:11px;color:#7A938F}
-.alert .chev{flex:none;color:var(--ink-3)}
+.alert .chev{flex:none;color:var(--ink-3);transition:transform .15s ease}
+.alert:hover .chev{transform:translateX(2px)}
 
 /* 每日最省一览 */
 .bars-card{padding:16px}
@@ -114,14 +129,14 @@ a{text-decoration:none;color:inherit}
 .bars{display:flex;align-items:flex-end;gap:6px}
 .bar-g{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
 .bar-g .p{font-family:var(--mono);font-size:8px;color:var(--teal);font-weight:500;height:12px;white-space:nowrap}
-.bar-g .bar{width:100%;border-radius:4px;background:#D8EEE9}
+.bar-g .bar{width:100%;border-radius:4px;background:#D8EEE9;transform-origin:bottom;animation:barGrow .5s cubic-bezier(.22,.61,.36,1) both;animation-delay:calc(var(--i,0) * 28ms)}
 .bar-g.best .bar{background:var(--mint)}
 .bar-g .d{font-size:9px;color:var(--ink-4)}
 
 /* 筛选排序 */
 .filters{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;padding-bottom:2px}
 .filters::-webkit-scrollbar{display:none}
-.pill{flex:none;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:500;color:var(--ink-2);background:var(--card);border:1px solid var(--line);transition:background .18s ease,color .18s ease,border-color .18s ease}
+.pill{flex:none;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:500;color:var(--ink-2);background:var(--card);border:1px solid var(--line);transition:background .18s ease,color .18s ease,border-color .18s ease,transform .12s ease}
 .pill.active{background:var(--teal);color:#fff;border-color:var(--teal)}
 .pill.sort{background:var(--mint-soft);border:none;color:var(--teal);display:inline-flex;align-items:center;gap:5px}
 .pill.sort svg{width:12px;height:12px}
@@ -149,7 +164,7 @@ a{text-decoration:none;color:inherit}
 .price-col .p1{font-family:var(--mono);font-size:17px;font-weight:700;white-space:nowrap}
 .route-row.best .price-col .p1{color:var(--teal)}
 .price-col .p2{font-size:10px;color:var(--ink-4);white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
-.star{flex:none;width:18px;height:18px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.star{flex:none;width:18px;height:18px;padding:0;display:inline-flex;align-items:center;justify-content:center;transition:transform .12s ease,color .12s ease}
 .star svg{width:100%;height:100%;display:block}
 .list-end{text-align:center;font-size:11px;color:var(--ink-4);margin-top:12px !important}
 
@@ -231,7 +246,7 @@ a{text-decoration:none;color:inherit}
 .nodata{font-size:12px;color:var(--ink-3);padding:8px 0}
 .others h3{font-size:12px;font-weight:700;color:var(--ink-2);margin-bottom:8px}
 .orows{display:flex;flex-wrap:wrap;gap:8px}
-.orow{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12px;color:var(--ink-2)}
+.orow{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12px;color:var(--ink-2);transition:border-color .15s ease,color .15s ease,transform .12s ease}
 .orow b{color:var(--ink);font-family:var(--mono);font-size:12px}
 .orow:hover{border-color:var(--mint);color:var(--teal)}
 .alerts-card{padding:4px 16px}
@@ -273,7 +288,8 @@ a{text-decoration:none;color:inherit}
 /* ================= 航线视图 ================= */
 .route-sub{font-size:12px;color:var(--ink-2);line-height:1.6}
 .kpi-row{display:flex;gap:16px}
-.kpi{flex:1;padding:18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.kpi{flex:1;padding:18px;display:flex;flex-direction:column;gap:8px;min-width:0;transition:transform .16s ease,box-shadow .16s ease}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
 .kpi .k{font-size:12px;color:var(--ink-2)}
 .kpi .v{font-family:var(--mono);font-size:26px;font-weight:700;line-height:1.2}
 .kpi.mint .v{color:var(--teal)}
@@ -290,7 +306,7 @@ a{text-decoration:none;color:inherit}
 .pbar-row{display:flex;align-items:center;gap:8px}
 .pbar-row .bd{flex:none;width:44px;font-size:11px;color:var(--ink-2)}
 .pbar-track{flex:1;height:10px;border-radius:999px;background:#EDF5F3;overflow:hidden}
-.pbar{display:block;height:100%;border-radius:999px;background:var(--mint);opacity:.75}
+.pbar{display:block;height:100%;border-radius:999px;background:var(--mint);opacity:.75;transform-origin:left;animation:barGrowX .5s cubic-bezier(.22,.61,.36,1) both;animation-delay:calc(var(--i,0) * 28ms)}
 .pbar.low{background:var(--teal);opacity:1}
 .pbar-row .bp{flex:none;width:52px;text-align:right;font-size:11.5px;font-weight:600}
 .pbar-row .bp.low{color:var(--teal)}
@@ -406,6 +422,7 @@ button.mx-h.on{color:var(--teal);font-weight:700}
     overflow-y:auto;padding:48px 16px;
   }
   .detail-card{width:440px;background:var(--bg);border-radius:24px;box-shadow:0 24px 64px rgba(23,46,43,.22);padding:20px 20px 0}
+  #view-detail.active.enter .detail-card{animation:cardIn .26s cubic-bezier(.22,.61,.36,1)}
   .detail-card .d-wrap{padding-top:0;padding-bottom:24px}
   .detail-card .d-actions{padding-bottom:20px;border-radius:0 0 24px 24px}
 }
@@ -414,6 +431,7 @@ button.mx-h.on{color:var(--teal);font-weight:700}
 }
 @media (max-width:899.98px){
   #view-detail.active{display:block;position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto}
+  #view-detail.active.enter .detail-card{animation:sheetIn .26s cubic-bezier(.22,.61,.36,1)}
   .detail-card{border-radius:0;min-height:100vh;display:flex;flex-direction:column}
   .detail-card .d-wrap{flex:1}
   .kpi-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -998,9 +1016,9 @@ function dRouteMain(m, key, mobile) {
 
   const cards = days.map(d => fcardHtml(r, d, min)).join('');
 
-  const bars = days.map(d => {
+  const bars = days.map((d, i) => {
     const w = Math.max(6, Math.round(d.total_min / max * 100));
-    return `<div class="pbar-row">
+    return `<div class="pbar-row" style="--i:${i}">
       <span class="bd mono">${esc(md(d.date))}</span>
       <span class="pbar-track"><span class="pbar${d.total_min === min ? ' low' : ''}" style="width:${w}%"></span></span>
       <span class="bp mono${d.total_min === min ? ' low' : ''}">${yen(d.total_min)}</span>
@@ -1081,10 +1099,10 @@ function mCompare(m) {
 
   const bests = m.cards.map(c => c.best).filter(v => v != null);
   const lo = Math.min(...bests), hi = Math.max(...bests);
-  const bars = m.cards.map(c => {
+  const bars = m.cards.map((c, i) => {
     const isBest = c.best != null && c.best === m.min;
     const h = c.best == null ? 6 : Math.round(10 + ((c.best - lo) / ((hi - lo) || 1)) * 34);
-    return `<div class="bar-g${isBest ? ' best' : ''}">
+    return `<div class="bar-g${isBest ? ' best' : ''}" style="--i:${i}">
       ${isBest ? `<span class="p">${yen(c.best)}</span>` : '<span class="p"></span>'}
       <div class="bar" style="height:${h}px"></div>
       <span class="d">${esc(c.date.slice(8))}</span></div>`;
@@ -1421,29 +1439,49 @@ function overlaySettingsHtml() {
   </div>`;
 }
 
+let closeTimer = null, enterTimer = null;
 function openOverlay(o) {
+  const el = document.getElementById('view-detail');
+  if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+  el.classList.remove('closing');
   state.overlay = o;
   state.lastFocus = document.activeElement;
   renderOverlay();
+  el.classList.remove('enter');
+  void el.offsetWidth;
+  el.classList.add('enter');
+  clearTimeout(enterTimer);
+  enterTimer = setTimeout(() => el.classList.remove('enter'), 340);
   const b = document.querySelector('#view-detail [data-back]');
   if (b) b.focus();
 }
 function closeOverlay() {
   if (!state.overlay) return;
   state.overlay = null;
-  renderOverlay();
-  if (state.lastFocus && document.contains(state.lastFocus)) state.lastFocus.focus();
+  const el = document.getElementById('view-detail');
+  const prevFocus = state.lastFocus;
   state.lastFocus = null;
+  el.classList.remove('enter');
+  el.classList.add('closing');
+  if (closeTimer) clearTimeout(closeTimer);
+  closeTimer = setTimeout(() => {
+    closeTimer = null;
+    el.classList.remove('closing');
+    renderOverlay();
+    if (prevFocus && document.contains(prevFocus)) prevFocus.focus();
+  }, 170);
 }
 function openDay(routeKey, date) { openOverlay({kind: 'day', route: routeKey, date}); }
 function renderOverlay() {
   const el = document.getElementById('view-detail');
   const o = state.overlay;
   if (!o) {
+    if (el.classList.contains('closing')) return;
     el.classList.remove('active'); el.innerHTML = '';
     document.body.classList.remove('lock');
     return;
   }
+  el.classList.remove('closing');
   el.classList.add('active');
   document.body.classList.add('lock');
   if (o.kind === 'day') el.innerHTML = detailHtml(o.route, o.date);
@@ -1508,7 +1546,7 @@ function render(animate) {
   else mmain.innerHTML = mCompare(m);
 
   if (animate) {
-    [dmain, mmain].forEach(el => {
+    [dmain, drail, mmain].forEach(el => {
       el.classList.remove('view-enter');
       void el.offsetWidth;
       el.classList.add('view-enter');
