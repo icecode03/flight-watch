@@ -1,5 +1,14 @@
 [
  {
+  "ts": "2026-12-28T19:50:19",
+  "route": "HGH-HAK",
+  "source": "tongcheng",
+  "date": "2027-01-26",
+  "kind": "low",
+  "price": 1288,
+  "desc": "近段历史新低"
+ },
+ {
   "ts": "2026-12-28T19:20:19",
   "route": "HGH-ZHA",
   "source": "tongcheng",
