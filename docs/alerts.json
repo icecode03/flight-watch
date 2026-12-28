@@ -1,5 +1,14 @@
 [
  {
+  "ts": "2026-12-28T19:20:19",
+  "route": "HGH-ZHA",
+  "source": "tongcheng",
+  "date": "2027-01-25",
+  "kind": "rise",
+  "price": 970,
+  "desc": "较上次上涨 ¥153（原 ¥817）"
+ },
+ {
   "ts": "2026-12-28T17:50:17",
   "route": "HGH-ZHA",
   "source": "tongcheng",
