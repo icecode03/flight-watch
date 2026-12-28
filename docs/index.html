@@ -86,9 +86,11 @@ a{text-decoration:none;color:inherit}
 #mmain > * + *{margin-top:14px}
 
 .m-header{display:flex;justify-content:space-between;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 0 0}
-.m-header .brand{display:flex;flex-direction:column;gap:3px}
-.m-header .brand b{font-size:24px;font-weight:700}
-.m-header .brand span{font-size:12px;color:var(--ink-2)}
+.m-header .brand{display:flex;align-items:center;gap:9px;min-width:0}
+.m-header .brand-mark{flex:none;width:36px;height:36px;display:inline-flex}
+.m-header .brand-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.m-header .brand-txt b{font-size:24px;font-weight:700;line-height:1.1}
+.m-header .brand-txt span{font-size:12px;color:var(--ink-2)}
 .chip-count{background:var(--mint-soft);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:500;color:var(--teal);white-space:nowrap}
 
 .card{background:var(--card);border-radius:16px;box-shadow:var(--shadow)}
@@ -464,7 +466,7 @@ button.mx-h.on{color:var(--teal);font-weight:700}
 <!-- 桌面端（宽屏） -->
 <div id="desktop">
   <header class="topbar">
-    <div class="l"><span class="logo"><svg viewBox="0 0 30 30" fill="none" width="30" height="30"><rect width="30" height="30" rx="9" fill="#5BCFC5"/><path d="M21.5 8.5L9 14.8l4.6 1.3 1.3 4.6z" fill="#fff"/></svg></span>飞比 · 返乡票价监控</div>
+    <div class="l"><span class="logo"><svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#5BCFC5"/><path d="M53 11L11 24L29 33Z" fill="#fff"/><path d="M53 11L29 33L30 53Z" fill="#CDEFE9"/></svg></span>飞比 · 返乡票价监控</div>
     <div class="r">
       <span id="dwin"></span>
       <span class="update-chip"><span class="dot"></span><span id="dup"></span></span>
@@ -487,6 +489,9 @@ button.mx-h.on{color:var(--teal);font-weight:700}
 <script>
 /* ===== 常量 ===== */
 const BRAND = '飞比';
+/* 品牌标：薄荷绿圆角方块 + 双色纸飞机（白色受光面 + 浅薄荷折面） */
+const LOGO = '<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#5BCFC5"/><path d="M53 11L11 24L29 33Z" fill="#fff"/><path d="M53 11L29 33L30 53Z" fill="#CDEFE9"/></svg>';
+const brandHtml = (sub) => `<div class="brand"><span class="brand-mark">${LOGO}</span><span class="brand-txt"><b>${BRAND}</b><span>${esc(sub)}</span></span></div>`;
 const PLATFORM = {
   tongcheng: {name: '同程', url: 'https://www.ly.com/flights/'},
   ctrip: {name: '携程', url: 'https://flights.ctrip.com/'},
@@ -1144,7 +1149,7 @@ function mCompare(m) {
   }).join('');
 
   const empty = `<div class="empty">没有符合筛选条件的日期<button type="button" data-filter="all">看全部日期</button></div>`;
-  const header = `<header class="m-header"><div class="brand"><b>${BRAND}</b><span>杭州出发 · 返乡票价监控</span></div>${chip ? `<span class="chip-count">${esc(chip)}</span>` : ''}</header>`;
+  const header = `<header class="m-header">${brandHtml('杭州出发 · 返乡票价监控')}${chip ? `<span class="chip-count">${esc(chip)}</span>` : ''}</header>`;
 
   return `${header}
   ${banners(data)}
@@ -1162,12 +1167,12 @@ function mRoute(m) {
   state.mroute = rkey;
   const chips = `<nav class="filters" aria-label="航线">${m.routes.map(r =>
     `<button class="pill${r.key === rkey ? ' active' : ''}" type="button" data-mroute="${esc(r.key)}">${esc(shortName(r))}</button>`).join('')}</nav>`;
-  return `<header class="m-header"><div class="brand"><b>${BRAND}</b><span>单条航线 · 每日含税总价</span></div></header>
+  return `<header class="m-header">${brandHtml('单条航线 · 每日含税总价')}</header>
     ${chips}${dRouteMain(m, rkey, true)}`;
 }
 
 function mSettings() {
-  return `<header class="m-header"><div class="brand"><b>${BRAND}</b><span>设置 · 心理价 · 通知 · 数据口径</span></div></header>${settingsBody()}`;
+  return `<header class="m-header">${brandHtml('设置 · 心理价 · 通知 · 数据口径')}</header>${settingsBody()}`;
 }
 
 /* ===== 详情浮层 ===== */
