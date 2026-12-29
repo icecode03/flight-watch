@@ -1,5 +1,32 @@
 [
  {
+  "ts": "2026-12-30T00:20:29",
+  "route": "HGH-ZHA",
+  "source": "ctrip",
+  "date": "2027-01-29",
+  "kind": "low",
+  "price": 990,
+  "desc": "近段历史新低"
+ },
+ {
+  "ts": "2026-12-30T00:20:29",
+  "route": "HGH-ZHA",
+  "source": "ctrip",
+  "date": "2027-01-29",
+  "kind": "target",
+  "price": 990,
+  "desc": "低于目标价 ¥1000"
+ },
+ {
+  "ts": "2026-12-30T00:20:29",
+  "route": "HGH-NNG",
+  "source": "ctrip",
+  "date": "2027-01-29",
+  "kind": "rise",
+  "price": 1390,
+  "desc": "较上次上涨 ¥190（原 ¥1200）"
+ },
+ {
   "ts": "2026-12-29T21:20:19",
   "route": "HGH-ZHA",
   "source": "ctrip",
