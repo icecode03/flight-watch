@@ -1,5 +1,14 @@
 [
  {
+  "ts": "2026-12-29T21:20:19",
+  "route": "HGH-ZHA",
+  "source": "ctrip",
+  "date": "2027-01-28",
+  "kind": "rise",
+  "price": 1156,
+  "desc": "较上次上涨 ¥166（原 ¥990）"
+ },
+ {
   "ts": "2026-12-29T19:20:18",
   "route": "HGH-NNG",
   "source": "ctrip",
