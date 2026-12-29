@@ -1,5 +1,14 @@
 [
  {
+  "ts": "2026-12-29T14:20:34",
+  "route": "HGH-YLX",
+  "source": "ctrip",
+  "date": "2027-01-28",
+  "kind": "gone",
+  "price": 0,
+  "desc": "该日期已查不到航班（可能售罄或调整）"
+ },
+ {
   "ts": "2026-12-29T13:50:16",
   "route": "HGH-NNG",
   "source": "tongcheng",
