@@ -1,5 +1,23 @@
 [
  {
+  "ts": "2026-12-29T19:20:18",
+  "route": "HGH-NNG",
+  "source": "ctrip",
+  "date": "2027-01-28",
+  "kind": "rise",
+  "price": 1385,
+  "desc": "较上次上涨 ¥265（原 ¥1120）"
+ },
+ {
+  "ts": "2026-12-29T19:20:18",
+  "route": "HGH-NNG",
+  "source": "tongcheng",
+  "date": "2027-01-29",
+  "kind": "drop",
+  "price": 1190,
+  "desc": "较上次下降 ¥154（原 ¥1344）"
+ },
+ {
   "ts": "2026-12-29T18:50:15",
   "route": "HGH-ZHA",
   "source": "tongcheng",
