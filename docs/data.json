@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-30T23:50:16",
+ "generated_at": "2026-12-31T00:20:17",
  "window": {
   "begin": "2027-01-23",
   "end": "2027-01-31"
@@ -25,49 +25,31 @@
      "week": "周六",
      "offers": [
       {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 929,
-       "total": 1129,
-       "flightno": "BK3077",
-       "dep": "10:50",
-       "arr": "13:50",
-       "discount": "5.4折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
-      {
        "source": "ctrip",
        "name": "携程",
        "price": 930,
        "total": 1130,
-       "flightno": "BK3077",
-       "dep": "10:50",
-       "arr": "13:50",
-       "discount": "5.4折",
-       "star": "*",
+       "flightno": "",
+       "dep": "",
+       "arr": "",
+       "discount": "",
+       "star": "",
        "transit": false,
-       "diff": 1,
-       "best": false
+       "diff": 0,
+       "best": true
       }
      ],
-     "min": 929,
-     "total_min": 1129,
+     "min": 930,
+     "total_min": 1130,
      "min_sources": [
-      "同程"
+      "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥929（01-23 周六 · 同程），总价约 ¥1129",
+     "summary": "窗口最低 ¥930（01-23 周六 · 携程），总价约 ¥1130",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 929
-      },
       {
        "t": "12-30 15:20",
        "p": 929
@@ -143,11 +125,15 @@
       {
        "t": "12-30 23:50",
        "p": 929
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 930
       }
      ],
      "low60": 929,
      "high60": 1100,
-     "cover_days": 30,
+     "cover_days": 31,
      "yday": 929,
      "yday_low": 929,
      "week_low": 929
@@ -157,29 +143,15 @@
      "week": "周二",
      "offers": [
       {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 1100,
-       "total": 1300,
-       "flightno": "BK3077",
-       "dep": "10:50",
-       "arr": "13:50",
-       "discount": "6.3折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
-      {
        "source": "ctrip",
        "name": "携程",
        "price": 1100,
        "total": 1300,
-       "flightno": "BK3077",
-       "dep": "10:50",
-       "arr": "13:50",
-       "discount": "6.3折",
-       "star": "*",
+       "flightno": "",
+       "dep": "",
+       "arr": "",
+       "discount": "",
+       "star": "",
        "transit": false,
        "diff": 0,
        "best": true
@@ -188,19 +160,14 @@
      "min": 1100,
      "total_min": 1300,
      "min_sources": [
-      "同程",
       "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥1100（01-26 周二 · 同程/携程），总价约 ¥1300",
+     "summary": "窗口最低 ¥1100（01-26 周二 · 携程），总价约 ¥1300",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 1099
-      },
       {
        "t": "12-30 15:20",
        "p": 1099
@@ -276,12 +243,16 @@
       {
        "t": "12-30 23:50",
        "p": 1100
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 1100
       }
      ],
      "low60": 1099,
      "high60": 1280,
-     "cover_days": 30,
-     "yday": 1099,
+     "cover_days": 31,
+     "yday": 1100,
      "yday_low": 1099,
      "week_low": 1099
     },
@@ -290,49 +261,31 @@
      "week": "周四",
      "offers": [
       {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 1099,
-       "total": 1299,
-       "flightno": "BK3077",
-       "dep": "10:50",
-       "arr": "13:50",
-       "discount": "6.3折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
-      {
        "source": "ctrip",
        "name": "携程",
        "price": 1100,
        "total": 1300,
-       "flightno": "BK3077",
-       "dep": "10:50",
-       "arr": "13:50",
-       "discount": "6.3折",
-       "star": "*",
+       "flightno": "",
+       "dep": "",
+       "arr": "",
+       "discount": "",
+       "star": "",
        "transit": false,
-       "diff": 1,
-       "best": false
+       "diff": 0,
+       "best": true
       }
      ],
-     "min": 1099,
-     "total_min": 1299,
+     "min": 1100,
+     "total_min": 1300,
      "min_sources": [
-      "同程"
+      "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥1099（01-28 周四 · 同程），总价约 ¥1299",
+     "summary": "窗口最低 ¥1100（01-28 周四 · 携程），总价约 ¥1300",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 1099
-      },
       {
        "t": "12-30 15:20",
        "p": 1099
@@ -408,11 +361,15 @@
       {
        "t": "12-30 23:50",
        "p": 1099
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 1100
       }
      ],
      "low60": 1099,
      "high60": 1280,
-     "cover_days": 30,
+     "cover_days": 31,
      "yday": 1099,
      "yday_low": 1099,
      "week_low": 1099
@@ -422,29 +379,15 @@
      "week": "周六",
      "offers": [
       {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 1280,
-       "total": 1480,
-       "flightno": "BK3077",
-       "dep": "10:50",
-       "arr": "13:50",
-       "discount": "7.4折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
-      {
        "source": "ctrip",
        "name": "携程",
        "price": 1280,
        "total": 1480,
-       "flightno": "BK3077",
-       "dep": "10:50",
-       "arr": "13:50",
-       "discount": "7.4折",
-       "star": "*",
+       "flightno": "",
+       "dep": "",
+       "arr": "",
+       "discount": "",
+       "star": "",
        "transit": false,
        "diff": 0,
        "best": true
@@ -453,19 +396,14 @@
      "min": 1280,
      "total_min": 1480,
      "min_sources": [
-      "同程",
       "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥1280（01-30 周六 · 同程/携程），总价约 ¥1480",
+     "summary": "窗口最低 ¥1280（01-30 周六 · 携程），总价约 ¥1480",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 1280
-      },
       {
        "t": "12-30 15:20",
        "p": 1280
@@ -541,13 +479,17 @@
       {
        "t": "12-30 23:50",
        "p": 1280
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 1280
       }
      ],
      "low60": 1100,
      "high60": 1370,
-     "cover_days": 30,
-     "yday": 1334,
-     "yday_low": 1334,
+     "cover_days": 31,
+     "yday": 1280,
+     "yday_low": 1280,
      "week_low": 1280
     }
    ]
@@ -568,20 +510,6 @@
      "week": "周六",
      "offers": [
       {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 790,
-       "total": 1090,
-       "flightno": "CZ5560",
-       "dep": "21:05",
-       "arr": "00:10",
-       "discount": "4.8折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
-      {
        "source": "ctrip",
        "name": "携程",
        "price": 790,
@@ -599,19 +527,14 @@
      "min": 790,
      "total_min": 1090,
      "min_sources": [
-      "同程",
       "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥790（01-23 周六 · 同程/携程），总价约 ¥1090",
+     "summary": "窗口最低 ¥790（01-23 周六 · 携程），总价约 ¥1090",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 790
-      },
       {
        "t": "12-30 15:20",
        "p": 790
@@ -687,11 +610,15 @@
       {
        "t": "12-30 23:50",
        "p": 790
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 790
       }
      ],
      "low60": 790,
      "high60": 900,
-     "cover_days": 30,
+     "cover_days": 31,
      "yday": 790,
      "yday_low": 790,
      "week_low": 790
@@ -700,20 +627,6 @@
      "date": "2027-01-24",
      "week": "周日",
      "offers": [
-      {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 870,
-       "total": 1170,
-       "flightno": "CZ5560",
-       "dep": "21:05",
-       "arr": "00:10",
-       "discount": "5.3折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
       {
        "source": "ctrip",
        "name": "携程",
@@ -732,19 +645,14 @@
      "min": 870,
      "total_min": 1170,
      "min_sources": [
-      "同程",
       "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥870（01-24 周日 · 同程/携程），总价约 ¥1170",
+     "summary": "窗口最低 ¥870（01-24 周日 · 携程），总价约 ¥1170",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 870
-      },
       {
        "t": "12-30 15:20",
        "p": 870
@@ -820,11 +728,15 @@
       {
        "t": "12-30 23:50",
        "p": 870
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 870
       }
      ],
      "low60": 868,
      "high60": 1055,
-     "cover_days": 30,
+     "cover_days": 31,
      "yday": 870,
      "yday_low": 870,
      "week_low": 870
@@ -834,20 +746,6 @@
      "week": "周一",
      "offers": [
       {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 950,
-       "total": 1250,
-       "flightno": "CZ5560",
-       "dep": "21:05",
-       "arr": "00:10",
-       "discount": "5.8折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
-      {
        "source": "ctrip",
        "name": "携程",
        "price": 950,
@@ -865,19 +763,14 @@
      "min": 950,
      "total_min": 1250,
      "min_sources": [
-      "同程",
       "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥950（01-25 周一 · 同程/携程），总价约 ¥1250",
+     "summary": "窗口最低 ¥950（01-25 周一 · 携程），总价约 ¥1250",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 950
-      },
       {
        "t": "12-30 15:20",
        "p": 950
@@ -953,11 +846,15 @@
       {
        "t": "12-30 23:50",
        "p": 950
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 950
       }
      ],
      "low60": 950,
      "high60": 1060,
-     "cover_days": 30,
+     "cover_days": 31,
      "yday": 950,
      "yday_low": 950,
      "week_low": 950
@@ -967,20 +864,6 @@
      "week": "周二",
      "offers": [
       {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 950,
-       "total": 1250,
-       "flightno": "CZ5560",
-       "dep": "21:05",
-       "arr": "00:10",
-       "discount": "5.8折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
-      {
        "source": "ctrip",
        "name": "携程",
        "price": 950,
@@ -998,19 +881,14 @@
      "min": 950,
      "total_min": 1250,
      "min_sources": [
-      "同程",
       "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥950（01-26 周二 · 同程/携程），总价约 ¥1250",
+     "summary": "窗口最低 ¥950（01-26 周二 · 携程），总价约 ¥1250",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 950
-      },
       {
        "t": "12-30 15:20",
        "p": 950
@@ -1086,11 +964,15 @@
       {
        "t": "12-30 23:50",
        "p": 950
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 950
       }
      ],
      "low60": 950,
      "high60": 1060,
-     "cover_days": 30,
+     "cover_days": 31,
      "yday": 950,
      "yday_low": 950,
      "week_low": 950
@@ -1100,20 +982,6 @@
      "week": "周三",
      "offers": [
       {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 1120,
-       "total": 1420,
-       "flightno": "CZ5560",
-       "dep": "21:05",
-       "arr": "00:10",
-       "discount": "6.8折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
-      {
        "source": "ctrip",
        "name": "携程",
        "price": 1120,
@@ -1131,19 +999,14 @@
      "min": 1120,
      "total_min": 1420,
      "min_sources": [
-      "同程",
       "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥1120（01-27 周三 · 同程/携程），总价约 ¥1420",
+     "summary": "窗口最低 ¥1120（01-27 周三 · 携程），总价约 ¥1420",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 1120
-      },
       {
        "t": "12-30 15:20",
        "p": 1120
@@ -1219,13 +1082,17 @@
       {
        "t": "12-30 23:50",
        "p": 1120
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 1120
       }
      ],
      "low60": 1110,
      "high60": 1390,
-     "cover_days": 30,
+     "cover_days": 31,
      "yday": 1120,
-     "yday_low": 1120,
+     "yday_low": 1110,
      "week_low": 1110
     },
     {
@@ -1233,20 +1100,6 @@
      "week": "周四",
      "offers": [
       {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 1120,
-       "total": 1420,
-       "flightno": "CZ5560",
-       "dep": "21:05",
-       "arr": "00:10",
-       "discount": "6.8折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
-      {
        "source": "ctrip",
        "name": "携程",
        "price": 1120,
@@ -1264,19 +1117,14 @@
      "min": 1120,
      "total_min": 1420,
      "min_sources": [
-      "同程",
       "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥1120（01-28 周四 · 同程/携程），总价约 ¥1420",
+     "summary": "窗口最低 ¥1120（01-28 周四 · 携程），总价约 ¥1420",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 1120
-      },
       {
        "t": "12-30 15:20",
        "p": 1120
@@ -1352,11 +1200,15 @@
       {
        "t": "12-30 23:50",
        "p": 1120
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 1120
       }
      ],
      "low60": 1120,
      "high60": 1390,
-     "cover_days": 30,
+     "cover_days": 31,
      "yday": 1120,
      "yday_low": 1120,
      "week_low": 1120
@@ -1366,20 +1218,6 @@
      "week": "周五",
      "offers": [
       {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 1200,
-       "total": 1500,
-       "flightno": "CZ5560",
-       "dep": "21:05",
-       "arr": "00:10",
-       "discount": "7.3折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
-      {
        "source": "ctrip",
        "name": "携程",
        "price": 1200,
@@ -1397,19 +1235,14 @@
      "min": 1200,
      "total_min": 1500,
      "min_sources": [
-      "同程",
       "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥1200（01-29 周五 · 同程/携程），总价约 ¥1500",
+     "summary": "窗口最低 ¥1200（01-29 周五 · 携程），总价约 ¥1500",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 1200
-      },
       {
        "t": "12-30 15:20",
        "p": 1200
@@ -1485,11 +1318,15 @@
       {
        "t": "12-30 23:50",
        "p": 1200
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 1200
       }
      ],
      "low60": 1190,
      "high60": 1390,
-     "cover_days": 30,
+     "cover_days": 31,
      "yday": 1200,
      "yday_low": 1190,
      "week_low": 1190
@@ -1499,20 +1336,6 @@
      "week": "周六",
      "offers": [
       {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 1200,
-       "total": 1500,
-       "flightno": "CZ5560",
-       "dep": "21:05",
-       "arr": "00:10",
-       "discount": "7.3折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
-      {
        "source": "ctrip",
        "name": "携程",
        "price": 1200,
@@ -1530,19 +1353,14 @@
      "min": 1200,
      "total_min": 1500,
      "min_sources": [
-      "同程",
       "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥1200（01-30 周六 · 同程/携程），总价约 ¥1500",
+     "summary": "窗口最低 ¥1200（01-30 周六 · 携程），总价约 ¥1500",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 1200
-      },
       {
        "t": "12-30 15:20",
        "p": 1200
@@ -1618,11 +1436,15 @@
       {
        "t": "12-30 23:50",
        "p": 1200
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 1200
       }
      ],
      "low60": 1190,
      "high60": 1560,
-     "cover_days": 30,
+     "cover_days": 31,
      "yday": 1200,
      "yday_low": 1190,
      "week_low": 1190
@@ -1631,20 +1453,6 @@
      "date": "2027-01-31",
      "week": "周日",
      "offers": [
-      {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 1370,
-       "total": 1670,
-       "flightno": "CZ5560",
-       "dep": "21:05",
-       "arr": "00:10",
-       "discount": "8.3折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
       {
        "source": "ctrip",
        "name": "携程",
@@ -1663,19 +1471,14 @@
      "min": 1370,
      "total_min": 1670,
      "min_sources": [
-      "同程",
       "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥1370（01-31 周日 · 同程/携程），总价约 ¥1670",
+     "summary": "窗口最低 ¥1370（01-31 周日 · 携程），总价约 ¥1670",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 1370
-      },
       {
        "t": "12-30 15:20",
        "p": 1370
@@ -1751,11 +1554,15 @@
       {
        "t": "12-30 23:50",
        "p": 1370
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 1370
       }
      ],
      "low60": 1310,
      "high60": 1560,
-     "cover_days": 30,
+     "cover_days": 31,
      "yday": 1370,
      "yday_low": 1360,
      "week_low": 1360
@@ -1778,20 +1585,6 @@
      "week": "周六",
      "offers": [
       {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 820,
-       "total": 1020,
-       "flightno": "CA1783",
-       "dep": "08:55",
-       "arr": "11:35",
-       "discount": "5.3折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
-      {
        "source": "ctrip",
        "name": "携程",
        "price": 820,
@@ -1809,19 +1602,14 @@
      "min": 820,
      "total_min": 1020,
      "min_sources": [
-      "同程",
       "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥820（01-23 周六 · 同程/携程），总价约 ¥1020",
+     "summary": "窗口最低 ¥820（01-23 周六 · 携程），总价约 ¥1020",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 820
-      },
       {
        "t": "12-30 15:20",
        "p": 806
@@ -1897,33 +1685,23 @@
       {
        "t": "12-30 23:50",
        "p": 820
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 820
       }
      ],
      "low60": 786,
      "high60": 1150,
-     "cover_days": 9,
+     "cover_days": 10,
      "yday": 820,
-     "yday_low": 791,
+     "yday_low": 795,
      "week_low": 786
     },
     {
      "date": "2027-01-24",
      "week": "周日",
      "offers": [
-      {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 806,
-       "total": 1006,
-       "flightno": "CA1785",
-       "dep": "17:00",
-       "arr": "19:40",
-       "discount": "5.2折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
       {
        "source": "ctrip",
        "name": "携程",
@@ -1934,26 +1712,22 @@
        "arr": "",
        "discount": "",
        "star": "",
-       "transit": true,
-       "diff": -236,
-       "best": false
+       "transit": false,
+       "diff": 0,
+       "best": true
       }
      ],
-     "min": 806,
-     "total_min": 1006,
+     "min": 570,
+     "total_min": 770,
      "min_sources": [
-      "同程"
+      "携程"
      ],
      "suspect": false,
-     "has_transit": true,
-     "transit_min": 570,
-     "transit_deal": true,
-     "summary": "窗口最低 ¥806（01-24 周日 · 同程），总价约 ¥1006",
+     "has_transit": false,
+     "transit_min": null,
+     "transit_deal": false,
+     "summary": "窗口最低 ¥570（01-24 周日 · 携程），总价约 ¥770",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 800
-      },
       {
        "t": "12-30 15:20",
        "p": 806
@@ -2029,33 +1803,23 @@
       {
        "t": "12-30 23:50",
        "p": 806
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 570
       }
      ],
-     "low60": 783,
+     "low60": 570,
      "high60": 1150,
-     "cover_days": 9,
-     "yday": 789,
-     "yday_low": 784,
-     "week_low": 783
+     "cover_days": 10,
+     "yday": 806,
+     "yday_low": 795,
+     "week_low": 570
     },
     {
      "date": "2027-01-25",
      "week": "周一",
      "offers": [
-      {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 820,
-       "total": 1020,
-       "flightno": "CA1785",
-       "dep": "17:00",
-       "arr": "19:40",
-       "discount": "5.3折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
       {
        "source": "ctrip",
        "name": "携程",
@@ -2074,19 +1838,14 @@
      "min": 820,
      "total_min": 1020,
      "min_sources": [
-      "同程",
       "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥820（01-25 周一 · 同程/携程），总价约 ¥1020",
+     "summary": "窗口最低 ¥820（01-25 周一 · 携程），总价约 ¥1020",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 795
-      },
       {
        "t": "12-30 15:20",
        "p": 795
@@ -2162,33 +1921,23 @@
       {
        "t": "12-30 23:50",
        "p": 820
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 820
       }
      ],
      "low60": 788,
      "high60": 1150,
-     "cover_days": 9,
+     "cover_days": 10,
      "yday": 820,
-     "yday_low": 803,
+     "yday_low": 795,
      "week_low": 788
     },
     {
      "date": "2027-01-26",
      "week": "周二",
      "offers": [
-      {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 974,
-       "total": 1174,
-       "flightno": "CA1783",
-       "dep": "08:55",
-       "arr": "11:35",
-       "discount": "6.3折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
       {
        "source": "ctrip",
        "name": "携程",
@@ -2200,25 +1949,21 @@
        "discount": "",
        "star": "",
        "transit": false,
-       "diff": 16,
-       "best": false
+       "diff": 0,
+       "best": true
       }
      ],
-     "min": 974,
-     "total_min": 1174,
+     "min": 990,
+     "total_min": 1190,
      "min_sources": [
-      "同程"
+      "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥974（01-26 周二 · 同程），总价约 ¥1174",
+     "summary": "窗口最低 ¥990（01-26 周二 · 携程），总价约 ¥1190",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 966
-      },
       {
        "t": "12-30 15:20",
        "p": 966
@@ -2294,33 +2039,23 @@
       {
        "t": "12-30 23:50",
        "p": 974
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 990
       }
      ],
      "low60": 961,
      "high60": 1150,
-     "cover_days": 9,
-     "yday": 1131,
-     "yday_low": 1120,
+     "cover_days": 10,
+     "yday": 974,
+     "yday_low": 961,
      "week_low": 961
     },
     {
      "date": "2027-01-27",
      "week": "周三",
      "offers": [
-      {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 820,
-       "total": 1020,
-       "flightno": "CA1785",
-       "dep": "17:00",
-       "arr": "19:40",
-       "discount": "5.3折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
       {
        "source": "ctrip",
        "name": "携程",
@@ -2339,19 +2074,14 @@
      "min": 820,
      "total_min": 1020,
      "min_sources": [
-      "同程",
       "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥820（01-27 周三 · 同程/携程），总价约 ¥1020",
+     "summary": "窗口最低 ¥820（01-27 周三 · 携程），总价约 ¥1020",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 795
-      },
       {
        "t": "12-30 15:20",
        "p": 795
@@ -2427,167 +2157,49 @@
       {
        "t": "12-30 23:50",
        "p": 820
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 820
       }
      ],
      "low60": 795,
      "high60": 1150,
-     "cover_days": 9,
-     "yday": 974,
-     "yday_low": 970,
+     "cover_days": 10,
+     "yday": 820,
+     "yday_low": 795,
      "week_low": 795
-    },
-    {
-     "date": "2027-01-28",
-     "week": "周四",
-     "offers": [
-      {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 1150,
-       "total": 1350,
-       "flightno": "CA1783",
-       "dep": "08:55",
-       "arr": "11:35",
-       "discount": "7.5折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      }
-     ],
-     "min": 1150,
-     "total_min": 1350,
-     "min_sources": [
-      "同程"
-     ],
-     "suspect": false,
-     "has_transit": false,
-     "transit_min": null,
-     "transit_deal": false,
-     "summary": "窗口最低 ¥1150（01-28 周四 · 同程），总价约 ¥1350",
-     "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 1122
-      },
-      {
-       "t": "12-30 15:20",
-       "p": 1122
-      },
-      {
-       "t": "12-30 15:50",
-       "p": 1131
-      },
-      {
-       "t": "12-30 16:20",
-       "p": 1131
-      },
-      {
-       "t": "12-30 16:39",
-       "p": 1131
-      },
-      {
-       "t": "12-30 16:50",
-       "p": 1131
-      },
-      {
-       "t": "12-30 17:20",
-       "p": 1131
-      },
-      {
-       "t": "12-30 17:50",
-       "p": 1131
-      },
-      {
-       "t": "12-30 18:20",
-       "p": 1131
-      },
-      {
-       "t": "12-30 18:50",
-       "p": 1150
-      },
-      {
-       "t": "12-30 19:20",
-       "p": 1150
-      },
-      {
-       "t": "12-30 19:50",
-       "p": 1150
-      },
-      {
-       "t": "12-30 20:20",
-       "p": 1150
-      },
-      {
-       "t": "12-30 20:50",
-       "p": 1150
-      },
-      {
-       "t": "12-30 21:20",
-       "p": 1150
-      },
-      {
-       "t": "12-30 21:50",
-       "p": 1131
-      },
-      {
-       "t": "12-30 22:20",
-       "p": 1131
-      },
-      {
-       "t": "12-30 22:50",
-       "p": 1131
-      },
-      {
-       "t": "12-30 23:20",
-       "p": 1150
-      },
-      {
-       "t": "12-30 23:50",
-       "p": 1150
-      }
-     ],
-     "low60": 958,
-     "high60": 1150,
-     "cover_days": 9,
-     "yday": 974,
-     "yday_low": 970,
-     "week_low": 958
     },
     {
      "date": "2027-01-29",
      "week": "周五",
      "offers": [
       {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 1300,
-       "total": 1500,
-       "flightno": "CA1785",
-       "dep": "17:00",
-       "arr": "19:40",
-       "discount": "8.4折",
+       "source": "ctrip",
+       "name": "携程",
+       "price": 990,
+       "total": 1190,
+       "flightno": "",
+       "dep": "",
+       "arr": "",
+       "discount": "",
        "star": "",
        "transit": false,
        "diff": 0,
        "best": true
       }
      ],
-     "min": 1300,
-     "total_min": 1500,
+     "min": 990,
+     "total_min": 1190,
      "min_sources": [
-      "同程"
+      "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥1300（01-29 周五 · 同程），总价约 ¥1500",
+     "summary": "窗口最低 ¥990（01-29 周五 · 携程），总价约 ¥1190",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 1264
-      },
       {
        "t": "12-30 15:20",
        "p": 1273
@@ -2663,33 +2275,23 @@
       {
        "t": "12-30 23:50",
        "p": 1300
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 990
       }
      ],
-     "low60": 1150,
+     "low60": 990,
      "high60": 1300,
-     "cover_days": 9,
-     "yday": 1278,
-     "yday_low": 1273,
-     "week_low": 1248
+     "cover_days": 10,
+     "yday": 1300,
+     "yday_low": 1260,
+     "week_low": 990
     },
     {
      "date": "2027-01-30",
      "week": "周六",
      "offers": [
-      {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 1545,
-       "total": 1745,
-       "flightno": "CA1783",
-       "dep": "08:55",
-       "arr": "11:35",
-       "discount": "10.0折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
       {
        "source": "ctrip",
        "name": "携程",
@@ -2700,26 +2302,22 @@
        "arr": "",
        "discount": "",
        "star": "",
-       "transit": true,
-       "diff": -249,
-       "best": false
+       "transit": false,
+       "diff": 0,
+       "best": true
       }
      ],
-     "min": 1545,
-     "total_min": 1745,
+     "min": 1296,
+     "total_min": 1496,
      "min_sources": [
-      "同程"
+      "携程"
      ],
      "suspect": false,
-     "has_transit": true,
-     "transit_min": 1296,
+     "has_transit": false,
+     "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥1545（01-30 周六 · 同程），总价约 ¥1745",
+     "summary": "窗口最低 ¥1296（01-30 周六 · 携程），总价约 ¥1496",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 1541
-      },
       {
        "t": "12-30 15:20",
        "p": 1541
@@ -2795,33 +2393,23 @@
       {
        "t": "12-30 23:50",
        "p": 1545
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 1296
       }
      ],
-     "low60": 1541,
+     "low60": 1296,
      "high60": 1550,
-     "cover_days": 9,
+     "cover_days": 10,
      "yday": 1545,
      "yday_low": 1541,
-     "week_low": 1541
+     "week_low": 1296
     },
     {
      "date": "2027-01-31",
      "week": "周日",
      "offers": [
-      {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 1545,
-       "total": 1745,
-       "flightno": "CA1785",
-       "dep": "17:00",
-       "arr": "19:40",
-       "discount": "10.0折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
       {
        "source": "ctrip",
        "name": "携程",
@@ -2833,25 +2421,21 @@
        "discount": "",
        "star": "",
        "transit": false,
-       "diff": 5,
-       "best": false
+       "diff": 0,
+       "best": true
       }
      ],
-     "min": 1545,
-     "total_min": 1745,
+     "min": 1550,
+     "total_min": 1750,
      "min_sources": [
-      "同程"
+      "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥1545（01-31 周日 · 同程），总价约 ¥1745",
+     "summary": "窗口最低 ¥1550（01-31 周日 · 携程），总价约 ¥1750",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 1541
-      },
       {
        "t": "12-30 15:20",
        "p": 1541
@@ -2927,11 +2511,15 @@
       {
        "t": "12-30 23:50",
        "p": 1545
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 1550
       }
      ],
      "low60": 1541,
      "high60": 1550,
-     "cover_days": 9,
+     "cover_days": 10,
      "yday": 1545,
      "yday_low": 1541,
      "week_low": 1541
@@ -2954,20 +2542,6 @@
      "week": "周六",
      "offers": [
       {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 1010,
-       "total": 1210,
-       "flightno": "HU7054",
-       "dep": "06:55",
-       "arr": "09:55",
-       "discount": "4.4折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
-      {
        "source": "ctrip",
        "name": "携程",
        "price": 1010,
@@ -2985,19 +2559,14 @@
      "min": 1010,
      "total_min": 1210,
      "min_sources": [
-      "同程",
       "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥1010（01-23 周六 · 同程/携程），总价约 ¥1210",
+     "summary": "窗口最低 ¥1010（01-23 周六 · 携程），总价约 ¥1210",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 1010
-      },
       {
        "t": "12-30 15:20",
        "p": 1010
@@ -3073,12 +2642,16 @@
       {
        "t": "12-30 23:50",
        "p": 1010
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 1010
       }
      ],
      "low60": 920,
      "high60": 1060,
-     "cover_days": 9,
-     "yday": 920,
+     "cover_days": 10,
+     "yday": 1010,
      "yday_low": 920,
      "week_low": 920
     },
@@ -3087,20 +2660,6 @@
      "week": "周日",
      "offers": [
       {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 1010,
-       "total": 1210,
-       "flightno": "HU7056",
-       "dep": "18:30",
-       "arr": "21:30",
-       "discount": "4.4折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
-      {
        "source": "ctrip",
        "name": "携程",
        "price": 1010,
@@ -3118,19 +2677,14 @@
      "min": 1010,
      "total_min": 1210,
      "min_sources": [
-      "同程",
       "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥1010（01-24 周日 · 同程/携程），总价约 ¥1210",
+     "summary": "窗口最低 ¥1010（01-24 周日 · 携程），总价约 ¥1210",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 1010
-      },
       {
        "t": "12-30 15:20",
        "p": 1010
@@ -3206,33 +2760,23 @@
       {
        "t": "12-30 23:50",
        "p": 1010
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 1010
       }
      ],
      "low60": 1010,
      "high60": 1260,
-     "cover_days": 9,
-     "yday": 1080,
-     "yday_low": 1080,
+     "cover_days": 10,
+     "yday": 1010,
+     "yday_low": 1010,
      "week_low": 1010
     },
     {
      "date": "2027-01-25",
      "week": "周一",
      "offers": [
-      {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 1100,
-       "total": 1300,
-       "flightno": "8L9844",
-       "dep": "15:40",
-       "arr": "20:15",
-       "discount": "5.7折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
       {
        "source": "ctrip",
        "name": "携程",
@@ -3251,19 +2795,14 @@
      "min": 1100,
      "total_min": 1300,
      "min_sources": [
-      "同程",
       "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥1100（01-25 周一 · 同程/携程），总价约 ¥1300",
+     "summary": "窗口最低 ¥1100（01-25 周一 · 携程），总价约 ¥1300",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 1100
-      },
       {
        "t": "12-30 15:20",
        "p": 1100
@@ -3339,11 +2878,15 @@
       {
        "t": "12-30 23:50",
        "p": 1100
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 1100
       }
      ],
      "low60": 1100,
      "high60": 1260,
-     "cover_days": 9,
+     "cover_days": 10,
      "yday": 1100,
      "yday_low": 1100,
      "week_low": 1100
@@ -3352,20 +2895,6 @@
      "date": "2027-01-26",
      "week": "周二",
      "offers": [
-      {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 1260,
-       "total": 1460,
-       "flightno": "HU6198",
-       "dep": "14:20",
-       "arr": "17:20",
-       "discount": "5.4折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
       {
        "source": "ctrip",
        "name": "携程",
@@ -3384,19 +2913,14 @@
      "min": 1260,
      "total_min": 1460,
      "min_sources": [
-      "同程",
       "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥1260（01-26 周二 · 同程/携程），总价约 ¥1460",
+     "summary": "窗口最低 ¥1260（01-26 周二 · 携程），总价约 ¥1460",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 1254
-      },
       {
        "t": "12-30 15:20",
        "p": 1254
@@ -3472,11 +2996,15 @@
       {
        "t": "12-30 23:50",
        "p": 1260
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 1260
       }
      ],
      "low60": 1254,
      "high60": 1350,
-     "cover_days": 9,
+     "cover_days": 10,
      "yday": 1260,
      "yday_low": 1254,
      "week_low": 1254
@@ -3485,20 +3013,6 @@
      "date": "2027-01-27",
      "week": "周三",
      "offers": [
-      {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 1300,
-       "total": 1500,
-       "flightno": "HU7056",
-       "dep": "18:30",
-       "arr": "21:30",
-       "discount": "5.6折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
       {
        "source": "ctrip",
        "name": "携程",
@@ -3517,19 +3031,14 @@
      "min": 1300,
      "total_min": 1500,
      "min_sources": [
-      "同程",
       "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥1300（01-27 周三 · 同程/携程），总价约 ¥1500",
+     "summary": "窗口最低 ¥1300（01-27 周三 · 携程），总价约 ¥1500",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 1300
-      },
       {
        "t": "12-30 15:20",
        "p": 1300
@@ -3605,11 +3114,15 @@
       {
        "t": "12-30 23:50",
        "p": 1300
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 1300
       }
      ],
      "low60": 1300,
      "high60": 1360,
-     "cover_days": 9,
+     "cover_days": 10,
      "yday": 1300,
      "yday_low": 1300,
      "week_low": 1300
@@ -3618,20 +3131,6 @@
      "date": "2027-01-28",
      "week": "周四",
      "offers": [
-      {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 1420,
-       "total": 1620,
-       "flightno": "GS6556",
-       "dep": "13:05",
-       "arr": "17:45",
-       "discount": "8.1折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
       {
        "source": "ctrip",
        "name": "携程",
@@ -3650,19 +3149,14 @@
      "min": 1420,
      "total_min": 1620,
      "min_sources": [
-      "同程",
       "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥1420（01-28 周四 · 同程/携程），总价约 ¥1620",
+     "summary": "窗口最低 ¥1420（01-28 周四 · 携程），总价约 ¥1620",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 1420
-      },
       {
        "t": "12-30 15:20",
        "p": 1420
@@ -3738,13 +3232,17 @@
       {
        "t": "12-30 23:50",
        "p": 1420
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 1420
       }
      ],
      "low60": 1373,
      "high60": 1550,
-     "cover_days": 9,
+     "cover_days": 10,
      "yday": 1420,
-     "yday_low": 1400,
+     "yday_low": 1380,
      "week_low": 1373
     },
     {
@@ -3752,49 +3250,31 @@
      "week": "周五",
      "offers": [
       {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 1610,
-       "total": 1810,
-       "flightno": "CZ5624",
-       "dep": "16:40",
-       "arr": "20:00",
-       "discount": "10.0折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
-      {
        "source": "ctrip",
        "name": "携程",
-       "price": 1340,
-       "total": 1540,
+       "price": 1610,
+       "total": 1810,
        "flightno": "",
        "dep": "",
        "arr": "",
        "discount": "",
        "star": "",
-       "transit": true,
-       "diff": -270,
-       "best": false
+       "transit": false,
+       "diff": 0,
+       "best": true
       }
      ],
      "min": 1610,
      "total_min": 1810,
      "min_sources": [
-      "同程"
+      "携程"
      ],
      "suspect": false,
-     "has_transit": true,
-     "transit_min": 1340,
+     "has_transit": false,
+     "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥1610（01-29 周五 · 同程），总价约 ¥1810",
+     "summary": "窗口最低 ¥1610（01-29 周五 · 携程），总价约 ¥1810",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 1760
-      },
       {
        "t": "12-30 15:20",
        "p": 1760
@@ -3870,33 +3350,23 @@
       {
        "t": "12-30 23:50",
        "p": 1610
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 1610
       }
      ],
      "low60": 1610,
      "high60": 1800,
-     "cover_days": 9,
-     "yday": 1700,
-     "yday_low": 1700,
+     "cover_days": 10,
+     "yday": 1610,
+     "yday_low": 1610,
      "week_low": 1610
     },
     {
      "date": "2027-01-30",
      "week": "周六",
      "offers": [
-      {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 1610,
-       "total": 1810,
-       "flightno": "CZ5624",
-       "dep": "16:40",
-       "arr": "20:00",
-       "discount": "10.0折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
       {
        "source": "ctrip",
        "name": "携程",
@@ -3915,19 +3385,14 @@
      "min": 1610,
      "total_min": 1810,
      "min_sources": [
-      "同程",
       "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥1610（01-30 周六 · 同程/携程），总价约 ¥1810",
+     "summary": "窗口最低 ¥1610（01-30 周六 · 携程），总价约 ¥1810",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 1647
-      },
       {
        "t": "12-30 15:20",
        "p": 1647
@@ -4003,12 +3468,16 @@
       {
        "t": "12-30 23:50",
        "p": 1610
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 1610
       }
      ],
      "low60": 1610,
      "high60": 1750,
-     "cover_days": 9,
-     "yday": 1647,
+     "cover_days": 10,
+     "yday": 1610,
      "yday_low": 1610,
      "week_low": 1610
     },
@@ -4017,20 +3486,6 @@
      "week": "周日",
      "offers": [
       {
-       "source": "tongcheng",
-       "name": "同程",
-       "price": 1610,
-       "total": 1810,
-       "flightno": "CZ5624",
-       "dep": "16:40",
-       "arr": "20:00",
-       "discount": "10.0折",
-       "star": "",
-       "transit": false,
-       "diff": 0,
-       "best": true
-      },
-      {
        "source": "ctrip",
        "name": "携程",
        "price": 1610,
@@ -4048,19 +3503,14 @@
      "min": 1610,
      "total_min": 1810,
      "min_sources": [
-      "同程",
       "携程"
      ],
      "suspect": false,
      "has_transit": false,
      "transit_min": null,
      "transit_deal": false,
-     "summary": "窗口最低 ¥1610（01-31 周日 · 同程/携程），总价约 ¥1810",
+     "summary": "窗口最低 ¥1610（01-31 周日 · 携程），总价约 ¥1810",
      "trend": [
-      {
-       "t": "12-30 14:50",
-       "p": 1736
-      },
       {
        "t": "12-30 15:20",
        "p": 1736
@@ -4136,13 +3586,17 @@
       {
        "t": "12-30 23:50",
        "p": 1610
+      },
+      {
+       "t": "12-31 00:20",
+       "p": 1610
       }
      ],
      "low60": 1470,
      "high60": 1736,
-     "cover_days": 9,
-     "yday": 1736,
-     "yday_low": 1736,
+     "cover_days": 10,
+     "yday": 1610,
+     "yday_low": 1610,
      "week_low": 1470
     }
    ]
@@ -4427,11 +3881,6 @@
  "push_state": {},
  "runs": [
   {
-   "ts": "2026-12-30T12:50:16",
-   "ok": true,
-   "failed": 0
-  },
-  {
    "ts": "2026-12-30T13:20:15",
    "ok": true,
    "failed": 0
@@ -4543,6 +3992,11 @@
   },
   {
    "ts": "2026-12-30T23:50:16",
+   "ok": true,
+   "failed": 0
+  },
+  {
+   "ts": "2026-12-31T00:20:17",
    "ok": true,
    "failed": 0
   }
