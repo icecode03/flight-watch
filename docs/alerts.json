@@ -1,5 +1,14 @@
 [
  {
+  "ts": "2027-01-01T02:12:36",
+  "route": "HGH-HAK",
+  "source": "ctrip",
+  "date": "2027-01-30",
+  "kind": "low",
+  "price": 1450,
+  "desc": "近段历史新低"
+ },
+ {
   "ts": "2026-12-31T18:35:20",
   "route": "HGH-HAK",
   "source": "tongcheng",
